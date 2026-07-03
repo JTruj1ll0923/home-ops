@@ -1,0 +1,25 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/helmfile
+
+helmDefaults:
+  args:
+    - --include-crds
+    - --no-hooks
+
+bases:
+  - default.yaml
+
+defaultInherit: default
+
+releases:
+  # Envoy Gateway CRDs
+  - name: envoy-gateway
+    namespace: network
+
+  # Grafana Operator CRDs
+  - name: grafana-operator
+    namespace: o11y
+
+  # Prometheus stack CRDs
+  - name: kube-prometheus-stack
+    namespace: o11y

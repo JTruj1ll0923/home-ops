@@ -1,0 +1,8 @@
+---
+apiVersion: eventexporter.loki.grafana.com/v1
+kind: EventRule
+metadata:
+  name: github-status-events
+rules:
+  - query: .labels.event_type = "ping"
+    template: GitHub Status ping

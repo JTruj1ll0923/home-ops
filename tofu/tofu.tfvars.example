@@ -1,0 +1,11 @@
+# OpenTofu variable overrides
+# Copy to tofu/tofu.tfvars and fill in your Proxmox password
+# Usage: tofu apply -var-file=tfvars.auto.tfvars
+
+proxmox_password = "CHANGE_ME"
+
+# Override these if your setup differs:
+# proxmox_node     = "pve"
+# storage_pool     = "local-lvm"
+# network_bridge   = "vmbr0"
+# talos_version    = "v1.13.5"

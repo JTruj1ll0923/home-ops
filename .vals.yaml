@@ -1,0 +1,3 @@
+# Vals configuration - local file backend
+# Change backend to 1password, vault, ssm, etc. later
+defaults: {}

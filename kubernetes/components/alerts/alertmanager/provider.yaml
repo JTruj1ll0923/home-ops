@@ -1,0 +1,8 @@
+---
+apiVersion: eventexporter.loki.grafana.com/v1
+kind: EventRule
+metadata:
+  name: alertmanager-events
+rules:
+  - query: .level = "error"
+    template: '{{ .Labels.alertname }} is {{ .Labels.severity }}'

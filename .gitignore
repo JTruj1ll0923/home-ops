@@ -1,0 +1,22 @@
+# Secrets
+secrets.yaml
+
+# OpenTofu
+tofu/.terraform/
+tofu/tofu.tfvars
+
+# Generated
+generated/controlplane.yaml
+generated/worker.yaml
+generated/talosconfig
+
+# Mise
+.mise/tools/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
