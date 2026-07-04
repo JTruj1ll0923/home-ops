@@ -1,0 +1,15 @@
+---
+# CiliumLoadBalancerIPPool for service LoadBalancer IPs
+apiVersion: cilium.io/v2
+kind: CiliumLoadBalancerIPPool
+metadata:
+  name: pool
+spec:
+  allowFirstLastIPs: "No"
+  blocks:
+    - cidr: 192.168.0.0/22
+---
+# Allow scheduling on control planes
+apiExtension:
+  - name: cilium.io
+    active: true
