@@ -10,14 +10,14 @@ set shell := ['bash', '-euo', 'pipefail', '-c']
 # ---------------------------------------------------------------------------
 [group: 'Bootstrap']
 
-# Bootstrap CRDs, core apps, and Flux via Helmfile
-bootstrap:
-	@helmfile --file bootstrap/helmfile/crds.yaml apply --suppress-secret-values --include-failed-hook --suppress-diff-log
-	@helmfile --file bootstrap/helmfile/apps.yaml apply --suppress-secret-values --include-failed-hook --suppress-diff-log
-
 # Apply seed secrets before Flux starts
 seed:
 	@kubectl apply --server-side --force-conflicts --filename bootstrap/kustomize/apps
+
+# Bootstrap CRDs first, then core apps via Helmfile
+bootstrap:
+	@helmfile --file bootstrap/helmfile/crds.yaml apply --suppress-secret-values --include-failed-hook --suppress-diff-log
+	@helmfile --file bootstrap/helmfile/apps.yaml apply --suppress-secret-values --include-failed-hook --suppress-diff-log
 
 # ---------------------------------------------------------------------------
 # Kube Recipes
@@ -33,10 +33,10 @@ sync:
 # ---------------------------------------------------------------------------
 [group: 'Talos']
 
-# Generate Talos machine configs from templates
+# Generate Talos machine configs from Jinja2 templates
 generate:
 	@for i in 0 1 2; do \
-		CONTROLPLANE=true minijinja-cli talos/machineconfig.yaml.j2 talos/nodes/k8s-$${i}.yaml.j2 > generated/k8s-$${i}.yaml; \
+		CONTROLPLANE=true minijinja-cli talos/machineconfig.yaml.j2 talos/nodes/k8s-${i}.yaml.j2 > generated/k8s-${i}.yaml; \
 	done
 	@CONTROLPLANE=false minijinja-cli talos/machineconfig.yaml.j2 > generated/worker.yaml
 	@echo "Generated Talos configs in generated/"

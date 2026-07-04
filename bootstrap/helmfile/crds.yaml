@@ -6,20 +6,21 @@ helmDefaults:
     - --include-crds
     - --no-hooks
 
-bases:
-  - default.yaml
-
-defaultInherit: default
-
 releases:
-  # Envoy Gateway CRDs
-  - name: envoy-gateway
-    namespace: network
-
   # Grafana Operator CRDs
   - name: grafana-operator
     namespace: o11y
+    chart: oci://ghcr.io/grafana/helm-charts/grafana-operator
+    version: 5.24.0
 
   # Prometheus stack CRDs
   - name: kube-prometheus-stack
     namespace: o11y
+    chart: oci://ghcr.io/prometheus-community/charts/kube-prometheus-stack
+    version: 87.3.0
+
+  # Snapshot Controller CRDs
+  - name: snapshot-controller
+    namespace: kube-system
+    chart: oci://ghcr.io/piraeusdatastore/helm-charts/snapshot-controller
+    version: 5.1.1
