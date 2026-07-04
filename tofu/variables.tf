@@ -4,8 +4,14 @@ variable "proxmox_api_url" {
   default     = "https://pve:8006/api2/json"
 }
 
-variable "proxmox_password" {
-  description = "Proxmox root@pam password"
+variable "proxmox_api_token_id" {
+  description = "Proxmox API token ID (e.g. root@pam!token-name)"
+  type        = string
+  sensitive   = true
+}
+
+variable "proxmox_api_token_secret" {
+  description = "Proxmox API token secret UUID"
   type        = string
   sensitive   = true
 }
