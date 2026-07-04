@@ -1,7 +1,7 @@
 [tools]
-just = "1.28.0"
-minijinja-cli = "0.0.16"
-vals = "0.16.0"
+just = "1.55.1"
+"cargo:minijinja-cli" = "2.21.0"
+vals = "0.44.4"
 helmfile = "0.166.0"
 talosctl = "1.13.5"
 kubectl = "1.36.2"

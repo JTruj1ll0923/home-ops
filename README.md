@@ -69,10 +69,10 @@ just bootstrap
 
 ## Node Inventory
 
-| VMID | Name | Role | LAN IP | NetBird IP | CPU | RAM | Disk |
-|------|------|------|--------|------------|-----|-----|------|
-| 900 | talos-cp-01 | control-plane | 192.168.0.51 | 100.101.0.51 | 2 | 4GB | 10G |
-| 901 | talos-cp-02 | control-plane | 192.168.0.52 | 100.101.0.52 | 2 | 4GB | 10G |
-| 902 | talos-cp-03 | control-plane | 192.168.0.53 | 100.101.0.53 | 2 | 4GB | 10G |
-| 910 | talos-wrk-01 | worker | 192.168.0.54 | 100.101.0.54 | 2 | 4GB | 10G |
-| 911 | talos-wrk-02 | worker | 192.168.0.55 | 100.101.0.55 | 2 | 4GB | 10G |
+| VMID | Name         | Role          | LAN IP       | NetBird IP   | CPU | RAM | Disk |
+|------|--------------|---------------|--------------|--------------|-----|-----|------|
+| 900  | talos-cp-01  | control-plane | 192.168.0.51 | 100.101.0.51 | 2   | 4GB | 10G  |
+| 901  | talos-cp-02  | control-plane | 192.168.0.52 | 100.101.0.52 | 2   | 4GB | 10G  |
+| 902  | talos-cp-03  | control-plane | 192.168.0.53 | 100.101.0.53 | 2   | 4GB | 10G  |
+| 910  | talos-wrk-01 | worker        | 192.168.0.54 | 100.101.0.54 | 2   | 4GB | 10G  |
+| 911  | talos-wrk-02 | worker        | 192.168.0.55 | 100.101.0.55 | 2   | 4GB | 10G  |

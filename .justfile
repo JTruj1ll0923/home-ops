@@ -8,9 +8,8 @@ set shell := ['bash', '-euo', 'pipefail', '-c']
 # ---------------------------------------------------------------------------
 # Bootstrap Recipes
 # ---------------------------------------------------------------------------
-[group: 'Bootstrap']
-
 # Apply seed secrets before Flux starts
+[group: "Bootstrap"]
 seed:
 	@kubectl apply --server-side --force-conflicts --filename bootstrap/kustomize/apps
 
@@ -22,18 +21,16 @@ bootstrap:
 # ---------------------------------------------------------------------------
 # Kube Recipes
 # ---------------------------------------------------------------------------
-[group: 'Kube']
-
 # Sync Flux with the current branch
+[group: "Kube"]
 sync:
 	@kubectl apply --server-side --force-conflicts --filename kubernetes/flux/cluster/ks.yaml
 
 # ---------------------------------------------------------------------------
 # Talos Recipes
 # ---------------------------------------------------------------------------
-[group: 'Talos']
-
 # Generate Talos machine configs from Jinja2 templates
+[group: "Talos"]
 generate:
 	@mkdir -p generated
 	@for i in 0 1 2; do \
@@ -55,25 +52,23 @@ apply:
 # ---------------------------------------------------------------------------
 # OpenTofu Recipes
 # ---------------------------------------------------------------------------
-[group: 'Tofu']
-
-init:
+[group: "Tofu"]
+tofu-init:
 	@cd tofu && tofu init
 
-plan:
-	@cd tofu && tofu plan -var-file=tfvars
+tofu-plan:
+	@cd tofu && tofu plan -var-file=tofu.tfvars
 
-apply:
-	@cd tofu && tofu apply -var-file=tfvars -auto-approve
+tofu-apply:
+	@cd tofu && tofu apply -var-file=tofu.tfvars -auto-approve
 
-destroy:
-	@cd tofu && tofu destroy -var-file=tfvars -auto-approve
+tofu-destroy:
+	@cd tofu && tofu destroy -var-file=tofu.tfvars -auto-approve
 
 # ---------------------------------------------------------------------------
 # Private Helpers
 # ---------------------------------------------------------------------------
 [private]
-
 log lvl msg *args:
 	@gum log -t rfc3339 -s -l "{{ lvl }}" "{{ msg }}" {{ args }}
 
