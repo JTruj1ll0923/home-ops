@@ -35,15 +35,22 @@ sync:
 
 # Generate Talos machine configs from Jinja2 templates
 generate:
+	@mkdir -p generated
 	@for i in 0 1 2; do \
-		CONTROLPLANE=true minijinja-cli talos/machineconfig.yaml.j2 talos/nodes/k8s-${i}.yaml.j2 > generated/k8s-${i}.yaml; \
+		CONTROLPLANE=true SCHEMATIC=$(cat talos/schematic.yaml.j2 | sha256sum | cut -d' ' -f1) minijinja-cli talos/machineconfig.yaml.j2 talos/nodes/k8s-${i}.yaml.j2 | vals eval -f - > generated/k8s-${i}.yaml; \
 	done
-	@CONTROLPLANE=false minijinja-cli talos/machineconfig.yaml.j2 > generated/worker.yaml
+	@CONTROLPLANE=false SCHEMATIC=$(cat talos/schematic.yaml.j2 | sha256sum | cut -d' ' -f1) minijinja-cli talos/machineconfig.yaml.j2 | vals eval -f - > generated/worker.yaml
 	@echo "Generated Talos configs in generated/"
 
 # Apply Talos config to nodes
 apply:
-	@talosctl apply-config --talosconfig generated/talosconfig --file generated/controlplane.yaml --nodes $(cat generated/controlplane.yaml | grep -oP '(?<=endpoint: ).*' || echo '') --timeout 120s
+	@echo "Applying to control-plane nodes..."
+	@talosctl apply-config --talosconfig generated/talosconfig --file generated/k8s-0.yaml --nodes talos-cp-01 --timeout 120s
+	@talosctl apply-config --talosconfig generated/talosconfig --file generated/k8s-1.yaml --nodes talos-cp-02 --timeout 120s
+	@talosctl apply-config --talosconfig generated/talosconfig --file generated/k8s-2.yaml --nodes talos-cp-03 --timeout 120s
+	@echo "Applying to worker nodes..."
+	@talosctl apply-config --talosconfig generated/talosconfig --file generated/worker.yaml --nodes talos-wrk-01 --timeout 120s
+	@talosctl apply-config --talosconfig generated/talosconfig --file generated/worker.yaml --nodes talos-wrk-02 --timeout 120s
 
 # ---------------------------------------------------------------------------
 # OpenTofu Recipes

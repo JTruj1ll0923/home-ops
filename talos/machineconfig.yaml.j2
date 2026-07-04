@@ -76,6 +76,10 @@ machine:
     sunrpc.tcp_max_slot_table_entries: "128"
     sunrpc.tcp_slot_table_entries: "128"
     user.max_user_namespaces: "11255"
+  sysExtensions:
+    officialExtensions:
+      - name: netbird
+      - name: netbird-client
   token: ref+file://secrets.yaml/MACHINE_TOKEN
 cluster:
   ca:
