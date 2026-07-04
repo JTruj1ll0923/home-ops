@@ -1,0 +1,23 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: prowlarr
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: prowlarr
+  interval: 1h
+  values:
+    replicaCount: 1
+    prowlarr:
+      config:
+        storageClass: openebs-hostpath
+        size: 1Gi
+    service:
+      ports:
+        http:
+          port: 9696
+    monitoring:
+      serviceMonitor:
+        enabled: true

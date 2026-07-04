@@ -1,0 +1,28 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: jellyfin
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: jellyfin
+  interval: 1h
+  values:
+    replicaCount: 1
+    jellyfin:
+      config:
+        storageClass: openebs-hostpath
+        size: 10Gi
+      persistence:
+        config:
+          enabled: true
+        cache:
+          enabled: true
+    service:
+      ports:
+        http:
+          port: 8096
+    monitoring:
+      serviceMonitor:
+        enabled: true

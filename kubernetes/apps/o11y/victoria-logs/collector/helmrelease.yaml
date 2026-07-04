@@ -1,0 +1,18 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: victoria-logs-collector
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: victoria-logs-collector
+  interval: 1h
+  values:
+    server:
+      url: http://victoria-logs.o11y.svc.cluster.local:9428
+    flush:
+      avgBytesOnce: 1048576
+      frequency: 1s
+    persistentVolumes:
+      enabled: false

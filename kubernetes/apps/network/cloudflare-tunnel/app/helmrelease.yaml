@@ -1,0 +1,20 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: cloudflare-tunnel
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: cloudflare-tunnel
+  interval: 1h
+  values:
+    replicaCount: 2
+    cloudflare:
+      tunnel:
+        path: /etc/cloudflare-tunnel/creds.json
+        credentials:
+          secretName: cloudflare-tunnel-credentials
+          secretKey: creds.json
+    serviceMonitor:
+      enabled: true

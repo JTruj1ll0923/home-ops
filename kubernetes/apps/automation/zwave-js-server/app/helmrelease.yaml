@@ -1,0 +1,23 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: zwave-js-server
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: zwave-js-server
+  interval: 1h
+  values:
+    replicaCount: 1
+    zwaveJsServer:
+      config:
+        storageClass: openebs-hostpath
+        size: 1Gi
+    service:
+      ports:
+        http:
+          port: 8080
+    monitoring:
+      serviceMonitor:
+        enabled: true

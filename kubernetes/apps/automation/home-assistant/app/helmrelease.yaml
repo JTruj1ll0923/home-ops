@@ -1,0 +1,23 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: home-assistant
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: home-assistant
+  interval: 1h
+  values:
+    replicaCount: 1
+    homeAssistant:
+      config:
+        storageClass: openebs-hostpath
+        size: 5Gi
+    service:
+      ports:
+        http:
+          port: 8123
+    monitoring:
+      serviceMonitor:
+        enabled: true

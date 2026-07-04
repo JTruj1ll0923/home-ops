@@ -1,0 +1,23 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: sonarr
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: sonarr
+  interval: 1h
+  values:
+    replicaCount: 1
+    sonarr:
+      config:
+        storageClass: openebs-hostpath
+        size: 1Gi
+    service:
+      ports:
+        http:
+          port: 8989
+    monitoring:
+      serviceMonitor:
+        enabled: true

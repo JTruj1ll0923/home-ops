@@ -1,0 +1,23 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: radarr
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: radarr
+  interval: 1h
+  values:
+    replicaCount: 1
+    radarr:
+      config:
+        storageClass: openebs-hostpath
+        size: 1Gi
+    service:
+      ports:
+        http:
+          port: 7878
+    monitoring:
+      serviceMonitor:
+        enabled: true

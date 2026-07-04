@@ -1,0 +1,38 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: blackbox-exporter-vpn
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: blackbox-exporter-vpn
+  interval: 1h
+  values:
+    fullnameOverride: blackbox-exporter-vpn
+    config:
+      modules:
+        icmp:
+          prober: icmp
+          timeout: 5s
+          icmp:
+            preferred_ip_protocol: ip4
+        tcp_connect:
+          prober: tcp
+          timeout: 5s
+          tcp:
+            preferred_ip_protocol: ip4
+    serviceMonitor:
+      enabled: true
+      selfMonitor:
+        enabled: true
+    prometheusRule:
+      enabled: true
+      rules:
+        - alert: VpnProbeFailed
+          expr: probe_success{service="blackbox-exporter-vpn"} == 0
+          for: 15m
+          labels:
+            severity: critical
+          annotations:
+            summary: The VPN probe targeting {{ $labels.instance }} is currently having connectivity issues

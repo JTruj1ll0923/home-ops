@@ -1,0 +1,23 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: decypharr
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: decypharr
+  interval: 1h
+  values:
+    replicaCount: 1
+    decypharr:
+      config:
+        storageClass: openebs-hostpath
+        size: 1Gi
+    service:
+      ports:
+        http:
+          port: 5697
+    monitoring:
+      serviceMonitor:
+        enabled: true
