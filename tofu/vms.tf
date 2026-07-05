@@ -34,7 +34,7 @@ resource "proxmox_vm_qemu" "control_plane" {
   disk {
     slot    = "ide2"
     type    = "cdrom"
-    storage = "local:iso/talos-metal-amd64.iso"
+    file_id = "local:iso/talos-metal-amd64.iso"
   }
 
   # NIC 0: LAN (vmbr0) — K8s API, pod/service traffic
@@ -100,7 +100,7 @@ resource "proxmox_vm_qemu" "worker" {
   disk {
     slot    = "ide2"
     type    = "cdrom"
-    storage = "local:iso/talos-metal-amd64.iso"
+    file_id = "local:iso/talos-metal-amd64.iso"
   }
 
   # NIC 0: LAN (vmbr0)
