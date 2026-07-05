@@ -14,8 +14,10 @@ resource "proxmox_vm_qemu" "control_plane" {
   boot        = "cdn"
   scsihw      = "virtio-scsi-single"
 
-  cores   = var.vm_cpu_cores
-  sockets = 1
+  cpu {
+    cores   = var.vm_cpu_cores
+    sockets = 1
+  }
   memory  = var.vm_memory_mb
 
   # Main disk
@@ -72,8 +74,10 @@ resource "proxmox_vm_qemu" "worker" {
   boot        = "cdn"
   scsihw      = "virtio-scsi-single"
 
-  cores   = var.vm_cpu_cores
-  sockets = 1
+  cpu {
+    cores   = var.vm_cpu_cores
+    sockets = 1
+  }
   memory  = var.vm_memory_mb
 
   disk {
