@@ -66,7 +66,7 @@ tofu-destroy:
 	@cd tofu && tofu destroy -var-file=tofu.tfvars -auto-approve
 
 tofu-untaint:
-	@cd tofu && tofu untaint null_resource.download_iso null_resource.create_netbird_bridge
+	@cd tofu && tofu untaint null_resource.download_iso && tofu untaint null_resource.create_netbird_bridge
 
 # ---------------------------------------------------------------------------
 # Private Helpers
