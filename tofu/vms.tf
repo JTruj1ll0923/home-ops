@@ -16,29 +16,28 @@ resource "proxmox_vm_qemu" "control_plane" {
 
   cores   = var.vm_cpu_cores
   sockets = 1
-  cpu     = "host"
   memory  = var.vm_memory_mb
 
   # Main disk
   disk {
+    slot     = "scsi0"
     size     = "${var.vm_disk_gb}G"
     type     = "scsi"
     storage  = var.storage_pool
-    discard  = "on"
-    iothread = 1
+    discard  = true
+    iothread = true
   }
-
-  # Cloud-init CDROM storage
-  cloudinit_cdrom_storage = var.storage_pool
 
   # NIC 0: LAN (vmbr0) — K8s API, pod/service traffic
   network {
+    id     = 0
     bridge = var.network_bridge
     model  = "virtio"
   }
 
   # NIC 1: NetBird (vmbr2) — encrypted mesh access
   network {
+    id     = 1
     bridge = "vmbr2"
     model  = "virtio"
   }
@@ -75,27 +74,27 @@ resource "proxmox_vm_qemu" "worker" {
 
   cores   = var.vm_cpu_cores
   sockets = 1
-  cpu     = "host"
   memory  = var.vm_memory_mb
 
   disk {
+    slot     = "scsi0"
     size     = "${var.vm_disk_gb}G"
     type     = "scsi"
     storage  = var.storage_pool
-    discard  = "on"
-    iothread = 1
+    discard  = true
+    iothread = true
   }
-
-  cloudinit_cdrom_storage = var.storage_pool
 
   # NIC 0: LAN (vmbr0)
   network {
+    id     = 0
     bridge = var.network_bridge
     model  = "virtio"
   }
 
   # NIC 1: NetBird (vmbr2)
   network {
+    id     = 1
     bridge = "vmbr2"
     model  = "virtio"
   }
