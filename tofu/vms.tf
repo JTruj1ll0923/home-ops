@@ -24,7 +24,7 @@ resource "proxmox_vm_qemu" "control_plane" {
   disk {
     slot     = "scsi0"
     size     = "${var.vm_disk_gb}G"
-    type     = "scsi"
+    type     = "disk"
     storage  = var.storage_pool
     discard  = true
     iothread = true
@@ -83,7 +83,7 @@ resource "proxmox_vm_qemu" "worker" {
   disk {
     slot     = "scsi0"
     size     = "${var.vm_disk_gb}G"
-    type     = "scsi"
+    type     = "disk"
     storage  = var.storage_pool
     discard  = true
     iothread = true
