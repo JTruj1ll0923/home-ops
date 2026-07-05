@@ -30,9 +30,10 @@ resource "null_resource" "download_iso" {
     ]
 
     connection {
-      host = "pve"
-      user = "root"
-      type = "ssh"
+      host             = "pve"
+      user             = "root"
+      type             = "ssh"
+      private_key_file = "${pathexpand("~/.ssh/Justin-Trujillo")}"
     }
   }
 }
@@ -42,7 +43,6 @@ resource "null_resource" "create_netbird_bridge" {
   provisioner "remote-exec" {
     inline = [
       "grep -q 'auto vmbr2' /etc/network/interfaces || cat >> /etc/network/interfaces <<'EOF'",
-      "",
       "auto vmbr2",
       "iface vmbr2 inet manual",
       "\tbridge_ports wt0",
@@ -53,9 +53,10 @@ resource "null_resource" "create_netbird_bridge" {
     ]
 
     connection {
-      host = "pve"
-      user = "root"
-      type = "ssh"
+      host             = "pve"
+      user             = "root"
+      type             = "ssh"
+      private_key_file = "${pathexpand("~/.ssh/Justin-Trujillo")}"
     }
   }
 }
