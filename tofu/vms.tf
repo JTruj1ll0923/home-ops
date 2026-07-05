@@ -30,6 +30,13 @@ resource "proxmox_vm_qemu" "control_plane" {
     iothread = true
   }
 
+  # Talos installer ISO
+  disk {
+    slot = "ide2"
+    type = "cdrom"
+    file = "local:iso/talos-metal-amd64.iso"
+  }
+
   # NIC 0: LAN (vmbr0) — K8s API, pod/service traffic
   network {
     id     = 0
@@ -87,6 +94,13 @@ resource "proxmox_vm_qemu" "worker" {
     storage  = var.storage_pool
     discard  = true
     iothread = true
+  }
+
+  # Talos installer ISO
+  disk {
+    slot = "ide2"
+    type = "cdrom"
+    file = "local:iso/talos-metal-amd64.iso"
   }
 
   # NIC 0: LAN (vmbr0)
