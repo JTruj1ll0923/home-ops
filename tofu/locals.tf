@@ -33,7 +33,7 @@ resource "null_resource" "download_iso" {
       host             = "pve"
       user             = "root"
       type             = "ssh"
-      private_key_file = "${pathexpand("~/.ssh/Justin-Trujillo")}"
+      private_key = "${pathexpand("~/.ssh/Justin-Trujillo")}"
     }
   }
 }
@@ -56,7 +56,7 @@ resource "null_resource" "create_netbird_bridge" {
       host             = "pve"
       user             = "root"
       type             = "ssh"
-      private_key_file = "${pathexpand("~/.ssh/Justin-Trujillo")}"
+      private_key = "${pathexpand("~/.ssh/Justin-Trujillo")}"
     }
   }
 }
