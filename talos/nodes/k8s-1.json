@@ -1,0 +1,22 @@
+{
+  "machine": {
+    "type": "controlplane",
+    "nodeLabels": {
+      "topology.kubernetes.io/zone": "b"
+    }
+  },
+  "docs": [
+    {
+      "apiVersion": "v1alpha1",
+      "kind": "HostnameConfig",
+      "hostname": "talos-cp-02"
+    },
+    {
+      "apiVersion": "v1alpha1",
+      "kind": "StaticNetworkDeviceConfig",
+      "name": "eth1",
+      "addresses": [{"address": "100.101.0.52/16"}],
+      "device": "eth1"
+    }
+  ]
+}

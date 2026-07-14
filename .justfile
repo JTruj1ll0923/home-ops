@@ -33,10 +33,10 @@ sync:
 [group: "Talos"]
 generate:
 	@mkdir -p generated
-	@for i in 0 1 2; do \
-		CONTROLPLANE=true SCHEMATIC=$(cat talos/schematic.yaml.j2 | sha256sum | cut -d' ' -f1) minijinja-cli talos/machineconfig.yaml.j2 talos/nodes/k8s-${i}.yaml.j2 | vals eval -f - > generated/k8s-${i}.yaml; \
-	done
-	@CONTROLPLANE=false SCHEMATIC=$(cat talos/schematic.yaml.j2 | sha256sum | cut -d' ' -f1) minijinja-cli talos/machineconfig.yaml.j2 | vals eval -f - > generated/worker.yaml
+	@SCHEMATIC=$(cat talos/schematic.yaml.j2 | sha256sum | cut -d' ' -f1) CONTROLPLANE=true minijinja-cli --env --format json talos/machineconfig.yaml.j2 talos/nodes/k8s-0.json | vals eval > generated/k8s-0.yaml
+	@SCHEMATIC=$(cat talos/schematic.yaml.j2 | sha256sum | cut -d' ' -f1) CONTROLPLANE=true minijinja-cli --env --format json talos/machineconfig.yaml.j2 talos/nodes/k8s-1.json | vals eval > generated/k8s-1.yaml
+	@SCHEMATIC=$(cat talos/schematic.yaml.j2 | sha256sum | cut -d' ' -f1) CONTROLPLANE=true minijinja-cli --env --format json talos/machineconfig.yaml.j2 talos/nodes/k8s-2.json | vals eval > generated/k8s-2.yaml
+	@SCHEMATIC=$(cat talos/schematic.yaml.j2 | sha256sum | cut -d' ' -f1) CONTROLPLANE=false minijinja-cli --env --format json talos/machineconfig.yaml.j2 | vals eval > generated/worker.yaml
 	@echo "Generated Talos configs in generated/"
 
 # Apply Talos config to nodes

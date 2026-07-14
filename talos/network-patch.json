@@ -1,0 +1,18 @@
+{
+  "machine": {
+    "network": {
+      "interfaces": [
+        {
+          "name": "eth0",
+          "dhcp": true,
+          "routes": [
+            {
+              "network": "0.0.0.0/0",
+              "gateway": "192.168.0.1"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
