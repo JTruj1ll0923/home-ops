@@ -1,0 +1,25 @@
+grafana:
+  enabled: true
+  ingress:
+    enabled: true
+    ingressClassName: traefik
+    hosts:
+      - grafana.hereti.cc
+    tls:
+      - secretName: grafana-tls
+        hosts:
+          - grafana.hereti.cc
+
+alertmanager:
+  enabled: true
+
+prometheus:
+  ingress:
+    enabled: true
+    ingressClassName: traefik
+    hosts:
+      - prometheus.hereti.cc
+    tls:
+      - secretName: prometheus-tls
+        hosts:
+          - prometheus.hereti.cc
