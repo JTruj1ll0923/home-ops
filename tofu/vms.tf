@@ -2,7 +2,7 @@
 # Control-plane VMs
 # -------------------------------------------------------------------
 resource "proxmox_vm_qemu" "control_plane" {
-  depends_on = [null_resource.download_iso, null_resource.create_netbird_bridge]
+  depends_on = [null_resource.download_iso]
 
   count = var.control_plane_count
 
@@ -12,6 +12,7 @@ resource "proxmox_vm_qemu" "control_plane" {
   agent       = 0
   bios        = "ovmf"
   boot        = "cdn"
+  os_type      = "l26"
   scsihw      = "virtio-scsi-single"
 
   cpu {
@@ -34,7 +35,7 @@ resource "proxmox_vm_qemu" "control_plane" {
   disk {
     slot = "ide2"
     type = "cdrom"
-    iso  = "local:iso/talos-metal-amd64.iso"
+    iso  = "local:iso/metal-amd64.iso"
   }
 
   # NIC 0: LAN (vmbr0) — K8s API, pod/service traffic
@@ -42,20 +43,10 @@ resource "proxmox_vm_qemu" "control_plane" {
     id     = 0
     bridge = var.network_bridge
     model  = "virtio"
+    macaddr = local.cp_lan_macs[count.index]
   }
 
-  # NIC 1: NetBird (vmbr2) — encrypted mesh access
-  network {
-    id     = 1
-    bridge = "vmbr2"
-    model  = "virtio"
-  }
-
-  # Cloud-init IP config on NIC 0 (LAN)
-  ipconfig0 = "ip=${local.cp_ips[count.index]}/22,gw=192.168.0.1"
-
-  # Cloud-init user
-  ciuser = "talos"
+  ipconfig0 = "${local.cp_ips[count.index]}/22,192.168.0.1"
 
   lifecycle {
     ignore_changes = [
@@ -69,7 +60,7 @@ resource "proxmox_vm_qemu" "control_plane" {
 # Worker VMs
 # -------------------------------------------------------------------
 resource "proxmox_vm_qemu" "worker" {
-  depends_on = [null_resource.download_iso, null_resource.create_netbird_bridge]
+  depends_on = [null_resource.download_iso]
 
   count = var.worker_count
 
@@ -79,6 +70,7 @@ resource "proxmox_vm_qemu" "worker" {
   agent       = 0
   bios        = "ovmf"
   boot        = "cdn"
+  os_type      = "l26"
   scsihw      = "virtio-scsi-single"
 
   cpu {
@@ -87,6 +79,7 @@ resource "proxmox_vm_qemu" "worker" {
   }
   memory  = var.vm_memory_mb
 
+  # Main disk
   disk {
     slot     = "scsi0"
     size     = "${var.vm_disk_gb}G"
@@ -100,7 +93,7 @@ resource "proxmox_vm_qemu" "worker" {
   disk {
     slot = "ide2"
     type = "cdrom"
-    iso  = "local:iso/talos-metal-amd64.iso"
+    iso  = "local:iso/metal-amd64.iso"
   }
 
   # NIC 0: LAN (vmbr0)
@@ -108,18 +101,10 @@ resource "proxmox_vm_qemu" "worker" {
     id     = 0
     bridge = var.network_bridge
     model  = "virtio"
+    macaddr = local.wrk_lan_macs[count.index]
   }
 
-  # NIC 1: NetBird (vmbr2)
-  network {
-    id     = 1
-    bridge = "vmbr2"
-    model  = "virtio"
-  }
-
-  ipconfig0 = "ip=${local.wrk_ips[count.index]}/22,gw=192.168.0.1"
-
-  ciuser = "talos"
+  ipconfig0 = "${local.wrk_ips[count.index]}/22,192.168.0.1"
 
   lifecycle {
     ignore_changes = [

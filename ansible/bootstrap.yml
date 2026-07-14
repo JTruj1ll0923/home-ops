@@ -12,14 +12,18 @@
 
     # Node IPs — matches tofu/variables.tf defaults
     control_plane_ips:
-      - 192.168.0.51
-      - 192.168.0.52
-      - 192.168.0.53
+      - 192.168.0.21
+      - 192.168.0.22
+      - 192.168.0.23
     worker_ips:
-      - 192.168.0.54
-      - 192.168.0.55
+      - 192.168.0.24
+      - 192.168.0.25
 
-    vip_address: 192.168.0.50
+    vip_address: 192.168.0.21
+
+    # NetBird settings — set netbird_setup_key to "" to skip NetBird deployment
+    netbird_management_url: "https://netbird.hereti.cc"
+    netbird_setup_key: ""
 
   tasks:
     - name: Ensure talosctl is installed
@@ -143,7 +147,7 @@
           3. Install a CNI (e.g., Calico): talosctl kubectl apply -f https://docs.projectcalico.org/manifests/canal.yaml
           4. Install NetBird on each node (done automatically below)
 
-    # ---- Install NetBird client on each node ----
+    # ---- Install NetBird client on each node (skip if setup_key is empty) ----
     - name: Create netbird namespace
       ansible.builtin.command: >
         talosctl kubectl
@@ -151,12 +155,13 @@
         create namespace netbird-system --dry-run=client -o yaml |
         talosctl kubectl --talosconfig {{ talos_config }} apply -f -
       changed_when: true
+      when: netbird_setup_key != ""
 
     - name: Deploy NetBird as DaemonSet
-      ansible.builtin.command: >
-        talosctl kubectl
-        --talosconfig {{ talos_config }}
-        apply -f - <<'EOF'
+      ansible.builtin.shell: |
+        talosctl kubectl \
+          --talosconfig {{ talos_config }} \
+          apply -f - <<'MANIFEST'
         apiVersion: apps/v1
         kind: DaemonSet
         metadata:
@@ -200,8 +205,9 @@
                   hostPath:
                     path: /var/lib/netbird
                     type: DirectoryOrCreate
-        EOF
+        MANIFEST
       changed_when: true
+      when: netbird_setup_key != ""
 
     - name: Wait for NetBird pods to be running
       ansible.builtin.command: >
@@ -215,5 +221,4 @@
       changed_when: false
       vars:
         node_count: "{{ (control_plane_ips | length) + (worker_ips | length) }}"
-
-...
+      when: netbird_setup_key != ""
