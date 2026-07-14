@@ -98,5 +98,5 @@ variable "netbird_setup_key" {
   description = "NetBird setup key for joining new nodes"
   type        = string
   sensitive   = true
-  default     = ""
+  default     = "C93C2DEF-1E72-4518-840E-80F50FC040A7"
 }

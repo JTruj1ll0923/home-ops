@@ -1,0 +1,50 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: netbird-system
+  labels:
+    pod-security.kubernetes.io/enforce: privileged
+---
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: netbird
+  namespace: netbird-system
+  labels:
+    app: netbird
+spec:
+  selector:
+    matchLabels:
+      app: netbird
+  template:
+    metadata:
+      labels:
+        app: netbird
+    spec:
+      hostNetwork: true
+      tolerations:
+        - operator: Exists
+      containers:
+        - name: netbird
+          image: netbirdio/netbird:latest
+          args:
+            - start
+            - --management-url=https://netbird.hereti.cc
+            - --dashboard-url=https://dashboard.netbird.io
+            - --signal=signaling.netbird.io:443
+            - --setup-key=C93C2DEF-1E72-4518-840E-80F50FC040A7
+          env:
+            - name: NB_SETUP_KEY
+              value: "C93C2DEF-1E72-4518-840E-80F50FC040A7"
+            - name: NB_MANAGEMENT_URL
+              value: "https://netbird.hereti.cc"
+          securityContext:
+            privileged: true
+          volumeMounts:
+            - name: netbird-config
+              mountPath: /var/lib/netbird
+      volumes:
+        - name: netbird-config
+          hostPath:
+            path: /var/lib/netbird
+            type: DirectoryOrCreate

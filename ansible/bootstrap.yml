@@ -23,7 +23,7 @@
 
     # NetBird settings — set netbird_setup_key to "" to skip NetBird deployment
     netbird_management_url: "https://netbird.hereti.cc"
-    netbird_setup_key: ""
+    netbird_setup_key: "C93C2DEF-1E72-4518-840E-80F50FC040A7"
 
   tasks:
     - name: Ensure talosctl is installed
@@ -148,20 +148,18 @@
           4. Install NetBird on each node (done automatically below)
 
     # ---- Install NetBird client on each node (skip if setup_key is empty) ----
-    - name: Create netbird namespace
-      ansible.builtin.command: >
-        talosctl kubectl
-        --talosconfig {{ talos_config }}
-        create namespace netbird-system --dry-run=client -o yaml |
-        talosctl kubectl --talosconfig {{ talos_config }} apply -f -
-      changed_when: true
-      when: netbird_setup_key != ""
-
-    - name: Deploy NetBird as DaemonSet
+    - name: Deploy NetBird namespace and DaemonSet
       ansible.builtin.shell: |
         talosctl kubectl \
           --talosconfig {{ talos_config }} \
           apply -f - <<'MANIFEST'
+        apiVersion: v1
+        kind: Namespace
+        metadata:
+          name: netbird-system
+          labels:
+            pod-security.kubernetes.io/enforce: privileged
+        ---
         apiVersion: apps/v1
         kind: DaemonSet
         metadata:
