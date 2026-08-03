@@ -47,12 +47,6 @@
       "sunrpc.tcp_max_slot_table_entries": "128",
       "sunrpc.tcp_slot_table_entries": "128",
       "user.max_user_namespaces": "11255"
-    },
-    "systemExtensions": {
-      "officialExtensions": [
-        {"name": "netbird"},
-        {"name": "netbird-client"}
-      ]
     }
   }
 }
