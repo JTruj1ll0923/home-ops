@@ -10,6 +10,7 @@ tofu/tofu.tfvars
 generated/controlplane.yaml
 generated/worker.yaml
 generated/talosconfig
+talosconfig
 
 # Mise
 .mise/tools/
