@@ -4,14 +4,18 @@ persist: true
 # Provides machine specific configuration options.
 machine:
     type: worker # Defines the role of the machine within the cluster.
-    token: b6klj6.ojufsd3a0x412ejy # The `token` is used by a machine to join the PKI of the cluster.
+    token: 3uhbmg.egjlfg8fbo4whr36 # The `token` is used by a machine to join the PKI of the cluster.
     # The root certificate authority of the PKI.
     ca:
-        crt: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUJQekNCOHFBREFnRUNBaEVBb2hRUHFMSW00YnNMWk8yZjlMb3JlVEFGQmdNclpYQXdFREVPTUF3R0ExVUUKQ2hNRmRHRnNiM013SGhjTk1qWXdOekExTURjd016VTVXaGNOTXpZd056QXlNRGN3TXpVNVdqQVFNUTR3REFZRApWUVFLRXdWMFlXeHZjekFxTUFVR0F5dGxjQU1oQVAzbURUSWFEWm13REUvZ2VQRE9DbUFhSUl2ZFVDenY0K0FaCnU1LzFiRlZ2bzJFd1h6QU9CZ05WSFE4QkFmOEVCQU1DQW9Rd0hRWURWUjBsQkJZd0ZBWUlLd1lCQlFVSEF3RUcKQ0NzR0FRVUZCd01DTUE4R0ExVWRFd0VCL3dRRk1BTUJBZjh3SFFZRFZSME9CQllFRkRxYktsQlk3dkJYSjdGTwpGUXhycDJMVnBPNGRNQVVHQXl0bGNBTkJBRUlaQkhOc3c1b2VIcDhkNjJ4M2hVYWMyTHJ6MXJVRDRuUzBtc1Y1Cm5qSzN5dmVCUFZRbXpDZjlQQ0VkTWdIRVdMblRXdU5WZzMzb0JuQkJVTThNa2c0PQotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg==
+        crt: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUJQakNCOGFBREFnRUNBaEJ5bWhqT2VldzlHRGdLakdXMXI3a2pNQVVHQXl0bGNEQVFNUTR3REFZRFZRUUsKRXdWMFlXeHZjekFlRncweU5qQTRNRE13TkRReU1EZGFGdzB6TmpBM016RXdORFF5TURkYU1CQXhEakFNQmdOVgpCQW9UQlhSaGJHOXpNQ293QlFZREsyVndBeUVBSXN3a3BNM0Z3MG82V3Z1cDRwbytPV3d5MllqWUNqL3FWOXJECnFVcFdFSjZqWVRCZk1BNEdBMVVkRHdFQi93UUVBd0lDaERBZEJnTlZIU1VFRmpBVUJnZ3JCZ0VGQlFjREFRWUkKS3dZQkJRVUhBd0l3RHdZRFZSMFRBUUgvQkFVd0F3RUIvekFkQmdOVkhRNEVGZ1FVK3h0RTh4K2VFbGQydGlPWApIY2hXbm1KN3A4WXdCUVlESzJWd0EwRUFvZHIwWW9rYjg2ZXZRc2tlR05YR2pXMlZhcW4wN3N2UU00bVZKMnpiCkQwdS82WDh4MHU0dzB5Yy9oZU1ldlcrK1FGSkQzQWNlUjlESVpLb1V3a1VuQ1E9PQotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg==
         key: ""
     # Extra certificate subject alternative names for the machine's certificate.
-    certSANs:
-        - k8s.local
+    certSANs: []
+    #   # Uncomment this to enable SANs.
+    #   - 10.0.0.10
+    #   - 172.16.0.10
+    #   - 192.168.0.10
+
     # Used to provide additional options to the kubelet.
     kubelet:
         image: ghcr.io/siderolabs/kubelet:v1.36.2 # The `image` field is an optional reference to an alternative kubelet image.
@@ -62,16 +66,18 @@ machine:
         #           name: ecr-credential-provider
 
         # # The `nodeIP` field is used to configure `--node-ip` flag for the kubelet.
-        nodeIP:
-            # The `validSubnets` field configures the networks to pick kubelet node IP from.
-            validSubnets:
-                - 100.101.0.0/16
-                - 192.168.0.0/22
+        # nodeIP:
+        #     # The `validSubnets` field configures the networks to pick kubelet node IP from.
+        #     validSubnets:
+        #         - 10.0.0.0/8
+        #         - '!10.0.0.3/32'
+        #         - fdc7::/16
     # Used to provide instructions for installations.
     install:
         disk: /dev/sda # The disk used for installations.
         image: ghcr.io/siderolabs/installer:v1.13.5 # Allows for supplying the image used to perform the installation.
         wipe: false # Indicates if the installation disk should be wiped at installation time.
+        grubUseUKICmdline: true # Indicates if legacy GRUB bootloader should use kernel cmdline from the UKI instead of building it on the host.
         
         # # Look up disk using disk attributes like model, size, serial and others.
         # diskSelector:
@@ -211,11 +217,11 @@ machine:
     #     exampleTaint: exampleTaintValue:NoSchedule
 # Provides cluster specific configuration options.
 cluster:
-    id: v82bzng94bFhdr8JlPYc8l_hQuWU3cYChV4mdWmvVjs= # Globally unique identifier for this cluster (base64 encoded random 32 bytes).
-    secret: F59SvdjD6oJ/Xv41/d9z2Bux30F92TRq2N8rDP9RkYc= # Shared secret of cluster (base64 encoded random 32 bytes).
+    id: wTMVWtUpl_SSdvJwBPcxDa74VdFIo9VbnQJpiEp5rPc= # Globally unique identifier for this cluster (base64 encoded random 32 bytes).
+    secret: 2P1punxA2MtTNRoHkZUo4tELJDNu6ubDBJo7BeXDu9w= # Shared secret of cluster (base64 encoded random 32 bytes).
     # Provides control plane specific configuration options.
     controlPlane:
-        endpoint: https://192.168.0.21:6443 # Endpoint is the canonical controlplane endpoint, which can be an IP address or a DNS hostname.
+        endpoint: https://192.168.0.50:6443 # Endpoint is the canonical controlplane endpoint, which can be an IP address or a DNS hostname.
     clusterName: talos-cluster # Configures the cluster's name.
     # Provides cluster specific network configuration options.
     network:
@@ -233,10 +239,10 @@ cluster:
         #     # URLs containing manifests to apply for the CNI.
         #     urls:
         #         - https://raw.githubusercontent.com/projectcalico/calico/v3.31.5/manifests/canal.yaml
-    token: 4gzf21.xrq81e76l0l7zkdx # The [bootstrap token](https://kubernetes.io/docs/reference/access-authn-authz/bootstrap-tokens/) used to join the cluster.
+    token: poskxz.m38b6z7aquzydxx4 # The [bootstrap token](https://kubernetes.io/docs/reference/access-authn-authz/bootstrap-tokens/) used to join the cluster.
     # The base64 encoded root certificate authority used by Kubernetes.
     ca:
-        crt: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUJpVENDQVMrZ0F3SUJBZ0lRUlJmdkdiS0N0MFBZbmZZalZmUkhhVEFLQmdncWhrak9QUVFEQWpBVk1STXcKRVFZRFZRUUtFd3ByZFdKbGNtNWxkR1Z6TUI0WERUSTJNRGN3TlRBM01ETTFPVm9YRFRNMk1EY3dNakEzTURNMQpPVm93RlRFVE1CRUdBMVVFQ2hNS2EzVmlaWEp1WlhSbGN6QlpNQk1HQnlxR1NNNDlBZ0VHQ0NxR1NNNDlBd0VICkEwSUFCS0VGRFJibU5nRGdZUlZKeGJ1MGhLcDFBT29uWTdHbjFySytCUC9VSjBna0luUlhFS1ZmamFpM2ZIZjMKeWtQZklCSHZBK0daSFJoV296WVJTU2p1Sk5TallUQmZNQTRHQTFVZER3RUIvd1FFQXdJQ2hEQWRCZ05WSFNVRQpGakFVQmdnckJnRUZCUWNEQVFZSUt3WUJCUVVIQXdJd0R3WURWUjBUQVFIL0JBVXdBd0VCL3pBZEJnTlZIUTRFCkZnUVVnUTJTKzcxTG5Ua1FmVTRYQ3QzbW5YemFtUWd3Q2dZSUtvWkl6ajBFQXdJRFNBQXdSUUlnTlczVm5za2QKbGZDYUdBSDhCQVZOYjNRK0h0REI4Y1JVSllqNThOV0d0emdDSVFDTm0yR0FLaDBKM1k3ZS9BdzJSSXlBWDVtcwp6NlBkZDVIWEFFY2s5clI1MWc9PQotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg==
+        crt: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUJpVENDQVMrZ0F3SUJBZ0lRUmFHVG1ybGF2ckNHbnhiSXFuWStpakFLQmdncWhrak9QUVFEQWpBVk1STXcKRVFZRFZRUUtFd3ByZFdKbGNtNWxkR1Z6TUI0WERUSTJNRGd3TXpBME5ESXdOMW9YRFRNMk1EY3pNVEEwTkRJdwpOMW93RlRFVE1CRUdBMVVFQ2hNS2EzVmlaWEp1WlhSbGN6QlpNQk1HQnlxR1NNNDlBZ0VHQ0NxR1NNNDlBd0VICkEwSUFCTkw5NDNpY0VZQXZXQmRpcVRwNUtqbFVlZGJPaTFHWEJZNHIxNU8yQk1CWmpLbjlvTG1xZVpscTZ4blcKcms3YWJyYlduQWhvaHVhays4Y0JaR2J5SnZPallUQmZNQTRHQTFVZER3RUIvd1FFQXdJQ2hEQWRCZ05WSFNVRQpGakFVQmdnckJnRUZCUWNEQVFZSUt3WUJCUVVIQXdJd0R3WURWUjBUQVFIL0JBVXdBd0VCL3pBZEJnTlZIUTRFCkZnUVVRU1p5QkJ3Zk1RTFNMK1ljeHQ1SjZseXlrSlV3Q2dZSUtvWkl6ajBFQXdJRFNBQXdSUUloQUp2N3VlWGIKSGNRTGhWdE9jSmlxaVRZQ1YwdVo2dEYxSjA1SmVoRHFYYkdsQWlBN1A3RE13R04vODdQVzY4WFZsY3NWOGR3SAprYjg5SnRqM0ZUc1poZlo4U1E9PQotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg==
         key: ""
     # Configures cluster member discovery.
     discovery:
@@ -410,3 +416,11 @@ cluster:
 
     # # Allows running workload on control-plane nodes.
     # allowSchedulingOnControlPlanes: true
+---
+apiVersion: v1alpha1
+kind: HostnameConfig
+auto: stable # A method to automatically generate a hostname for the machine.
+
+# # A static hostname to set for the machine.
+# hostname: controlplane1
+# hostname: controlplane1.example.org

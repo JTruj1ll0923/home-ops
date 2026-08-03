@@ -8,8 +8,3 @@ spec:
   allowFirstLastIPs: "No"
   blocks:
     - cidr: 192.168.0.0/22
----
-# Allow scheduling on control planes
-apiExtension:
-  - name: cilium.io
-    active: true

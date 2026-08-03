@@ -2,9 +2,7 @@
 # yaml-language-server: $schema=https://json.schemastore.org/helmfile
 
 helmDefaults:
-  args:
-    - --include-crds
-    - --no-hooks
+  wait: true
 
 releases:
   # Grafana Operator CRDs

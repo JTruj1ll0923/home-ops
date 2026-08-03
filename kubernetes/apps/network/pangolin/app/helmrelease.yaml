@@ -11,9 +11,18 @@ spec:
   values:
     replicaCount: 1
     pangolin:
+      extraEnv:
+        ENDPOINT: https://pangolin.hereti.cc
       config:
         storageClass: openebs-hostpath
         size: 1Gi
+        app:
+          dashboard_url: https://pangolin.hereti.cc
+        domains:
+          domain1:
+            base_domain: hereti.cc
+        gerbil:
+          base_endpoint: pangolin.hereti.cc
     service:
       ports:
         http:

@@ -1,7 +1,6 @@
 deployment:
-  type: standalone
+  type: controller
   mode: multi
-  traefikNamespace: traefik
 
 database:
   mode: embedded
@@ -12,51 +11,38 @@ database:
       kind: Deployment
     auth:
       generatedSecret:
-        password: Changeme123!
+        password: fdd852a98fcb87369407f765ee028a5fc9007293c4eb39b9b3a0cb79c784efb1
 
 pangolin:
   config:
     app:
       dashboard_url: https://pangolin.hereti.cc
+
     domains:
       domain1:
         base_domain: hereti.cc
         cert_resolver: letsencrypt
+
     gerbil:
       base_endpoint: pangolin.hereti.cc
-    extraConfig: |
-      traefik:
-        enabled: true
-        http_entrypoint: web
-        https_entrypoint: websecure
-        cert_resolver: letsencrypt
-        prefer_wildcard_cert: false
-        additional_middlewares: []
-        mode: standalone_traefik
-        disable_kubernetes_controller: true
-        endpoint: "http://pangolin-traefik.pangolin.svc:8085"
+
+    traefik:
+      enabled: true
+      httpEntrypoint: web
+      httpsEntrypoint: websecure
+      certResolver: letsencrypt
+      prefer_wildcard_cert: true
+
   ingressRoute:
     dashboard:
       enabled: true
       ingressClassName: traefik
       host: pangolin.hereti.cc
       entryPoints:
-        - web
+        - websecure
       tls:
-        enabled: false
+        enabled: true
+        certResolver: letsencrypt
 
 traefik:
-  enabled: true
-  service:
-    enabled: true
-    type: LoadBalancer
-  config:
-    dashboard: true
-    httpEntrypoint: web
-    httpsEntrypoint: websecure
-    certResolver: letsencrypt
-    letsencryptEmail: "admin@hereti.cc"
-    dynamicRouters:
-      host: pangolin.hereti.cc
-  persistence:
-    enabled: true
+  enabled: false

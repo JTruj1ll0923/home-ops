@@ -12,7 +12,7 @@ spec:
     replicaCount: 1
     jellyfin:
       config:
-        storageClass: openebs-hostpath
+        storageClass: local-path
         size: 10Gi
       persistence:
         config:

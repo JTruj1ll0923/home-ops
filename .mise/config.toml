@@ -2,7 +2,7 @@
 just = "1.55.1"
 "cargo:minijinja-cli" = "2.21.0"
 vals = "0.44.4"
-helmfile = "0.166.0"
+helmfile = "1.7.2"
 talosctl = "1.13.5"
 kubectl = "1.36.2"
 kustomize = "5.0.0"

@@ -55,6 +55,28 @@ resource "proxmox_vm_qemu" "control_plane" {
   }
 }
 
+# -------------------------------------------------------------------
+# Post-install: switch boot order to SCSI-first after Talos installs
+# -------------------------------------------------------------------
+resource "null_resource" "post_install_boot_order" {
+  depends_on = [proxmox_vm_qemu.control_plane]
+
+  for_each = { for i, vm in proxmox_vm_qemu.control_plane : "${vm.name}-${vm.vmid}" => vm }
+
+  provisioner "remote-exec" {
+    inline = [
+      "echo Setting boot order to scsi0 for VM ${each.value.vmid}...",
+      "qm set ${each.value.vmid} -boot order=scsi0",
+    ]
+
+    connection {
+      host             = "pve"
+      user             = "root"
+      type             = "ssh"
+      private_key      = "${pathexpand("~/.ssh/Justin-Trujillo")}"
+    }
+  }
+}
 
 # -------------------------------------------------------------------
 # Worker VMs
@@ -110,5 +132,28 @@ resource "proxmox_vm_qemu" "worker" {
     ignore_changes = [
       boot,
     ]
+  }
+}
+
+# -------------------------------------------------------------------
+# Post-install: switch worker boot order to SCSI-first after Talos installs
+# -------------------------------------------------------------------
+resource "null_resource" "post_install_worker_boot_order" {
+  depends_on = [proxmox_vm_qemu.worker]
+
+  for_each = { for i, vm in proxmox_vm_qemu.worker : "${vm.name}-${vm.vmid}" => vm }
+
+  provisioner "remote-exec" {
+    inline = [
+      "echo Setting boot order to scsi0 for VM ${each.value.vmid}...",
+      "qm set ${each.value.vmid} -boot order=scsi0",
+    ]
+
+    connection {
+      host             = "pve"
+      user             = "root"
+      type             = "ssh"
+      private_key      = "${pathexpand("~/.ssh/Justin-Trujillo")}"
+    }
   }
 }

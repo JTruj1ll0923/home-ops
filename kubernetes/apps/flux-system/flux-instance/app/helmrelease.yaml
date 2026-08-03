@@ -21,7 +21,7 @@ spec:
         - notification-controller
       sync:
         kind: GitRepository
-        url: https://github.com/jtrujillo/home-ops
+        url: https://github.com/JTruj1ll0923/home-ops
         ref: refs/heads/main
         path: kubernetes/flux/cluster
         interval: 1h
