@@ -78,8 +78,10 @@ machine:
     user.max_user_namespaces: "11255"
   sysExtensions:
     officialExtensions:
-      - name: netbird
-      - name: netbird-client
+      - name: siderolabs/netbird
+      - name: siderolabs/netbird-client
+      - name: siderolabs/cloudflared
+      - name: siderolabs/newt
   token: ref+file://secrets.yaml/MACHINE_TOKEN
 cluster:
   ca:
