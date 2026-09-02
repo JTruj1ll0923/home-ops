@@ -2,9 +2,9 @@
 version: v1alpha1
 machine:
   ca:
-    crt: ref+file://secrets.yaml/MACHINE_CA_CRT
+    crt: {{ secrets.MACHINE_CA_CRT }}
     {% if ENV.CONTROLPLANE %}
-    key: ref+file://secrets.yaml/MACHINE_CA_KEY
+    key: {{ secrets.MACHINE_CA_KEY }}
     {% endif %}
   features:
     apidCheckExtKeyUsage: true
@@ -45,7 +45,7 @@ machine:
         rsize=1048576
         wsize=1048576
   install:
-    image: factory.talos.dev/metal-installer/{{ ENV.SCHEMATIC }}:v1.13.5
+    image: factory.talos.dev/metal-installer/0d902dfac48e374ae3c93ff1d0ceecb76e3efcd8fc01ddfc988634930298c629:v1.13.7
     wipe: false
   kubelet:
     defaultRuntimeSeccompProfileEnabled: true
@@ -54,7 +54,8 @@ machine:
       serializeImagePulls: false
     nodeIP:
       validSubnets:
-        - ref+file://secrets.yaml/NODE_SUBNET
+        - 100.101.0.0/16
+        - 192.168.0.0/22
   sysctls:
     fs.inotify.max_user_instances: "8192"
     fs.inotify.max_user_watches: "1048576"
@@ -76,22 +77,21 @@ machine:
     sunrpc.tcp_max_slot_table_entries: "128"
     sunrpc.tcp_slot_table_entries: "128"
     user.max_user_namespaces: "11255"
-  sysExtensions:
-    officialExtensions:
-      - name: siderolabs/netbird
-      - name: siderolabs/netbird-client
-      - name: siderolabs/cloudflared
-      - name: siderolabs/newt
-  token: ref+file://secrets.yaml/MACHINE_TOKEN
+  # Note: system extensions (cloudflared, netbird, newt, qemu-guest-agent,
+  # intel-ucode) are baked into the Talos image via the schematic in
+  # talconfig.yaml (computed by talhelper), not here — Talos 1.13 has no
+  # machine.extensions field. Their ExtensionServiceConfigs (env/tokens) are
+  # appended as separate docs at the end of this template.
+  token: {{ secrets.MACHINE_TOKEN }}
 cluster:
   ca:
-    crt: ref+file://secrets.yaml/CLUSTER_CA_CRT
+    crt: {{ secrets.CLUSTER_CA_CRT }}
     {% if ENV.CONTROLPLANE %}
-    key: ref+file://secrets.yaml/CLUSTER_CA_KEY
+    key: {{ secrets.CLUSTER_CA_KEY }}
     {% endif %}
-  clusterName: ref+file://secrets.yaml/CLUSTER_NAME
+  clusterName: {{ secrets.CLUSTER_NAME }}
   controlPlane:
-    endpoint: ref+file://secrets.yaml/CLUSTER_ENDPOINT
+    endpoint: {{ secrets.CLUSTER_ENDPOINT }}
   discovery:
     enabled: true
     registries:
@@ -99,21 +99,21 @@ cluster:
         disabled: true
       service:
         disabled: false
-  id: ref+file://secrets.yaml/CLUSTER_ID
+  id: {{ secrets.CLUSTER_ID }}
   network:
     cni:
       name: none
     dnsDomain: cluster.local
     podSubnets:
-      - ref+file://secrets.yaml/POD_SUBNET
+      - {{ secrets.POD_SUBNET }}
     serviceSubnets:
-      - ref+file://secrets.yaml/SERVICE_SUBNET
-  secret: ref+file://secrets.yaml/CLUSTER_SECRET
-  token: ref+file://secrets.yaml/CLUSTER_TOKEN
+      - {{ secrets.SERVICE_SUBNET }}
+  secret: {{ secrets.CLUSTER_SECRET }}
+  token: {{ secrets.CLUSTER_TOKEN }}
   {% if ENV.CONTROLPLANE %}
   aggregatorCA:
-    crt: ref+file://secrets.yaml/CLUSTER_AGGREGATORCA_CRT
-    key: ref+file://secrets.yaml/CLUSTER_AGGREGATORCA_KEY
+    crt: {{ secrets.CLUSTER_AGGREGATORCA_CRT }}
+    key: {{ secrets.CLUSTER_AGGREGATORCA_KEY }}
   allowSchedulingOnControlPlanes: true
   apiServer:
     auditPolicy:
@@ -136,11 +136,18 @@ cluster:
   coreDNS:
     disabled: true
   etcd:
+    # Pin etcd peer URLs to the stable Proxmox LAN ONLY. NetBird 100.101.0.0/16
+    # is IPAM-assigned and changes on re-register, so advertising it strands
+    # etcd members on stale peer URLs after NetBird churn (2026-08-27 incident:
+    # k8s-0 stuck PreVote-dialing dead 100.101.x IPs, .21:6443 refusing).
+    # NOTE: talhelper genconfig DROPS advertisedSubnets + extraArgs from the
+    # generated output (schema predates them); talos/make-apply-configs.sh
+    # re-injects both values below into every generated CP config.
     advertisedSubnets:
-      - ref+file://secrets.yaml/NODE_SUBNET
+      - 192.168.0.0/22
     ca:
-      crt: ref+file://secrets.yaml/CLUSTER_ETCD_CA_CRT
-      key: ref+file://secrets.yaml/CLUSTER_ETCD_CA_KEY
+      crt: {{ secrets.CLUSTER_ETCD_CA_CRT }}
+      key: {{ secrets.CLUSTER_ETCD_CA_KEY }}
     extraArgs:
       listen-metrics-urls: http://0.0.0.0:2381
   proxy:
@@ -167,9 +174,9 @@ cluster:
     extraArgs:
       bind-address: 0.0.0.0
     image: registry.k8s.io/kube-scheduler:v1.36.2
-  secretboxEncryptionSecret: ref+file://secrets.yaml/CLUSTER_SECRETBOXENCRYPTIONSECRET
+  secretboxEncryptionSecret: {{ secrets.CLUSTER_SECRETBOXENCRYPTIONSECRET }}
   serviceAccount:
-    key: ref+file://secrets.yaml/CLUSTER_SERVICEACCOUNT_KEY
+    key: {{ secrets.CLUSTER_SERVICEACCOUNT_KEY }}
   {% endif %}
 ---
 apiVersion: v1alpha1
@@ -201,3 +208,25 @@ apiVersion: v1alpha1
 kind: WatchdogTimerConfig
 device: /dev/watchdog0
 timeout: 5m
+---
+apiVersion: v1alpha1
+kind: ExtensionServiceConfig
+name: netbird
+environment:
+  - NB_SETUP_KEY=C93C2DEF-1E72-4518-840E-80F50FC040A7
+  - NB_MANAGEMENT_URL=https://netbird.hereti.cc
+  - NB_ADMIN_URL=https://netbird.hereti.cc
+---
+apiVersion: v1alpha1
+kind: ExtensionServiceConfig
+name: newt
+environment:
+  - PANGOLIN_ENDPOINT=https://pangolin.hereti.cc
+  - NEWT_ID=hjiuhlj49ypfxc6
+  - NEWT_SECRET=q05jlqdbgmkof66k48vt3t1jrznoi1peutxtzoj4ujh29tg2
+---
+apiVersion: v1alpha1
+kind: ExtensionServiceConfig
+name: cloudflared
+environment:
+  - TUNNEL_TOKEN=eyJhIj...eiJ9
