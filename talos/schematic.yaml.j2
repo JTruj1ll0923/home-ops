@@ -1,4 +1,8 @@
----
-options:
-  installKernelParams:
-    - talos.platform=metal
+customization:
+    systemExtensions:
+        officialExtensions:
+            - siderolabs/cloudflared
+            - siderolabs/intel-ucode
+            - siderolabs/netbird
+            - siderolabs/newt
+            - siderolabs/qemu-guest-agent
