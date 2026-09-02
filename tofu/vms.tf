@@ -9,9 +9,10 @@ resource "proxmox_vm_qemu" "control_plane" {
   name        = local.cp_names[count.index]
   target_node = var.proxmox_node
   vmid        = local.cp_vmids[count.index]
-  agent       = 0
+  force_create = true
+  agent       = 1
   bios        = "ovmf"
-  boot        = "cdn"
+  boot        = "order=scsi0;ide2"
   os_type      = "l26"
   scsihw      = "virtio-scsi-single"
 
@@ -47,35 +48,6 @@ resource "proxmox_vm_qemu" "control_plane" {
   }
 
   ipconfig0 = "${local.cp_ips[count.index]}/22,192.168.0.1"
-
-  lifecycle {
-    ignore_changes = [
-      boot,
-    ]
-  }
-}
-
-# -------------------------------------------------------------------
-# Post-install: switch boot order to SCSI-first after Talos installs
-# -------------------------------------------------------------------
-resource "null_resource" "post_install_boot_order" {
-  depends_on = [proxmox_vm_qemu.control_plane]
-
-  for_each = { for i, vm in proxmox_vm_qemu.control_plane : "${vm.name}-${vm.vmid}" => vm }
-
-  provisioner "remote-exec" {
-    inline = [
-      "echo Setting boot order to scsi0 for VM ${each.value.vmid}...",
-      "qm set ${each.value.vmid} -boot order=scsi0",
-    ]
-
-    connection {
-      host             = "pve"
-      user             = "root"
-      type             = "ssh"
-      private_key      = "${pathexpand("~/.ssh/Justin-Trujillo")}"
-    }
-  }
 }
 
 # -------------------------------------------------------------------
@@ -89,9 +61,10 @@ resource "proxmox_vm_qemu" "worker" {
   name        = local.wrk_names[count.index]
   target_node = var.proxmox_node
   vmid        = local.wrk_vmids[count.index]
-  agent       = 0
+  force_create = true
+  agent       = 1
   bios        = "ovmf"
-  boot        = "cdn"
+  boot        = "order=scsi0;ide2"
   os_type      = "l26"
   scsihw      = "virtio-scsi-single"
 
@@ -127,33 +100,4 @@ resource "proxmox_vm_qemu" "worker" {
   }
 
   ipconfig0 = "${local.wrk_ips[count.index]}/22,192.168.0.1"
-
-  lifecycle {
-    ignore_changes = [
-      boot,
-    ]
-  }
-}
-
-# -------------------------------------------------------------------
-# Post-install: switch worker boot order to SCSI-first after Talos installs
-# -------------------------------------------------------------------
-resource "null_resource" "post_install_worker_boot_order" {
-  depends_on = [proxmox_vm_qemu.worker]
-
-  for_each = { for i, vm in proxmox_vm_qemu.worker : "${vm.name}-${vm.vmid}" => vm }
-
-  provisioner "remote-exec" {
-    inline = [
-      "echo Setting boot order to scsi0 for VM ${each.value.vmid}...",
-      "qm set ${each.value.vmid} -boot order=scsi0",
-    ]
-
-    connection {
-      host             = "pve"
-      user             = "root"
-      type             = "ssh"
-      private_key      = "${pathexpand("~/.ssh/Justin-Trujillo")}"
-    }
-  }
 }

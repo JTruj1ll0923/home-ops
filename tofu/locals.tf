@@ -1,6 +1,6 @@
 locals {
-  talos_iso_filename = "amd64-${replace(var.talos_version, "v", "")}-metal.iso"
-  talos_iso_url      = "https://github.com/siderolabs/action/raw/main/assets/${local.talos_iso_filename}"
+  talos_iso_filename = "metal-amd64.iso"
+  talos_iso_url      = "https://factory.talos.dev/image/b1885879ad5c1d41cec1b266df941bf35a7fbc48f0628589759e9193a33e54bd/v1.13.7/metal-amd64.iso"
   talos_iso_path     = "/var/lib/vz/template/iso/${local.talos_iso_filename}"
 
   cp_ips  = [for i in range(var.control_plane_count) : cidrhost("192.168.0.0/22", 21 + i)]
@@ -33,7 +33,7 @@ resource "null_resource" "download_iso" {
       host             = "pve"
       user             = "root"
       type             = "ssh"
-      private_key = "${pathexpand("~/.ssh/Justin-Trujillo")}"
+      agent = true
     }
   }
 }
