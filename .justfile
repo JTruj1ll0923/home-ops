@@ -15,8 +15,8 @@ seed:
 
 # Bootstrap CRDs first, then core apps via Helmfile
 bootstrap:
-	@helmfile --file bootstrap/helmfile/crds.yaml apply --suppress-secret-values --include-failed-hook --suppress-diff-log
-	@helmfile --file bootstrap/helmfile/apps.yaml apply --suppress-secret-values --include-failed-hook --suppress-diff-log
+	@helmfile --file bootstrap/helmfile/crds.yaml apply --suppress-secrets --include-failed-hook --suppress-diff-log
+	@helmfile --file bootstrap/helmfile/apps.yaml apply --suppress-secrets --include-failed-hook --suppress-diff-log
 
 # ---------------------------------------------------------------------------
 # Kube Recipes

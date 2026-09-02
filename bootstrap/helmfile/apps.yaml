@@ -3,9 +3,19 @@
 
 helmDefaults:
   cleanupOnFail: true
+  createNamespace: true
   forceConflicts: true
   wait: true
   waitForJobs: true
+
+# helmfile v1: releases pick up chart/version/values from templates by inheriting the
+# "default" template (defined in default.yaml, included via bases). The gotmpls read
+# each app's ocirepository.yaml (chart/version) and helmrelease.yaml (values).
+bases:
+  - default.yaml
+
+defaultInherit:
+  - default
 
 releases:
   # ---- kube-system ----
@@ -80,12 +90,11 @@ releases:
     needs:
       - kube-system/cilium
 
-  - name: netbird
-    namespace: kube-system
-    chart: oci://ghcr.io/netbirdio/netbird/netbird
-    version: 0.24.0
-    needs:
-      - kube-system/cilium
+  # netbird is managed by Flux via kubernetes/apps/kube-system/netbird. It is not in
+  # this bootstrap file because its chart (oci://ghcr.io/hermeto/charts/netbird) is a
+  # private ghcr image — a failed pull would abort the whole helmfile run. Re-add it
+  # here (needs: kube-system/cilium) once a ghcr pull secret is in place, if you want
+  # NetBird-on-K8s installed during bootstrap rather than only under Flux.
 
   # ---- cert-manager ----
 
