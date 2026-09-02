@@ -1,0 +1,9 @@
+---
+# Global patch applied by talhelper to every generated machine config.
+# Needed for the Cilium CNI swap: Talos must not inject its default
+# Flannel CNI, kube-proxy, or CoreDNS (Cilium replaces all three).
+cluster:
+  proxy:
+    disabled: true
+  coreDNS:
+    disabled: true
