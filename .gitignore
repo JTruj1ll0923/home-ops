@@ -22,3 +22,36 @@ talosconfig
 # OS
 .DS_Store
 Thumbs.db
+# Talos scratch / backup artifacts (kept on disk, not in git)
+talconfig.yaml.bak-*
+talosconfig.bak
+talosconfig.old
+talsecret.yaml
+controlplane.yaml
+worker.yaml
+tofu/terraform.tfstate.backup
+tofu/terraform.tfstate.*.backup
+bak/
+backups/archive/
+backups/*.db
+helm-values/*.bak
+generated/sedGZ5NkK
+generated/talosctl
+generated/kubeconfig.fnwaksprod.bak
+
+# One-off Talos-incident scratch (2026-08-27 etcd recovery + 5-ext rollout)
+monitor-workers.sh
+reinstall-910.sh
+backups/recover-*.yaml
+backups/pods.go
+backups/etcd-full-*/
+tofu/terraform.tfstate.*.backup
+generated/apply-*.yaml
+generated/cilium-values.yaml
+talos/*.j2.bak-*
+err.txt
+/manifests/
+/kustomize/
+helm-values/cloudflare-tunnel-values.yaml
+helm-values/technitium-dnsserver.yaml
+helm-values/traefik-values.yaml
