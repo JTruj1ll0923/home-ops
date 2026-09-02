@@ -21,9 +21,10 @@ spec:
         - notification-controller
       sync:
         kind: GitRepository
-        url: https://github.com/JTruj1ll0923/home-ops
+        url: ssh://git@github.com/JTruj1ll0923/home-ops
         ref: refs/heads/main
         path: kubernetes/flux/cluster
+        pullSecret: deploy-key
         interval: 1h
       kustomize:
         patches:
