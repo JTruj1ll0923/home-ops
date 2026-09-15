@@ -12,7 +12,18 @@ spec:
     cleanPrometheusOperatorObjectNames: true
     alertmanager:
       alertmanagerSpec:
+        securityContext:
+          # OpenEBS init-pvc chowns the hostpath PV to uid:gid 1000; match the
+          # group so the kubelet's staged-volume chown is a no-op (Talos
+          # kubelet staging mounts are RO; a real chown -> EROFS -> subPath
+          # creation fails).
+          fsGroup: 1000
         storage:
+          # The operator hardcodes subPath "alertmanager-data" on this volume.
+          # On OpenEBS hostpath the kubelet's staged bind is RO, so the
+          # subPath mkdir -> EROFS -> CreateContainerConfigError. Turn it off
+          # so the PVC root is mounted directly (like victoria-logs).
+          disableMountSubPath: true
           volumeClaimTemplate:
             spec:
               storageClassName: openebs-hostpath
@@ -30,6 +41,10 @@ spec:
         podMonitorSelectorNilUsesHelmValues: false
         probeSelectorNilUsesHelmValues: false
         ruleSelectorNilUsesHelmValues: false
+        securityContext:
+          # See alertmanager note: match fsGroup to the OpenEBS chown (1000)
+          # so the kubelet's staged-volume chown stays a no-op.
+          fsGroup: 1000
         scrapeConfigSelectorNilUsesHelmValues: false
         serviceMonitorSelectorNilUsesHelmValues: false
         retention: 15d
@@ -40,6 +55,10 @@ spec:
           limits:
             memory: 1000Mi
         storageSpec:
+          # Operator hardcodes subPath "prometheus-db"; on OpenEBS hostpath the
+          # RO staged bind makes the subPath mkdir fail with EROFS. Disable it so
+          # the PVC root mounts directly (same as victoria-logs, which works).
+          disableMountSubPath: true
           volumeClaimTemplate:
             spec:
               storageClassName: openebs-hostpath
