@@ -5,3 +5,6 @@ metadata:
   name: o11y
   labels:
     kustomize.toolkit.fluxcd.io/prune: disabled
+    # OpenEBS localpv init-pvc pods (privileged + hostPath) are created in the
+    # PVC's namespace; baseline:latest would reject them.
+    pod-security.kubernetes.io/enforce: privileged

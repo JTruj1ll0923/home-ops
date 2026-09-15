@@ -5,3 +5,7 @@ metadata:
   name: openebs-system
   labels:
     kustomize.toolkit.fluxcd.io/prune: disabled
+    # OpenEBS localpv provisioner + helper pods use privileged + hostPath,
+    # which the API server's baseline:latest PodSecurity policy rejects.
+    # Same pattern as netbird-system (ansible/bootstrap.yml).
+    pod-security.kubernetes.io/enforce: privileged
