@@ -14,11 +14,14 @@ nodes:
     customization:
       systemExtensions:
         officialExtensions:
-        - siderolabs/cloudflared
-        - siderolabs/netbird
-        - siderolabs/newt
         - siderolabs/qemu-guest-agent
         - siderolabs/intel-ucode
+      kubernetesTalosAPIAccess:
+        enabled: true
+        allowedKubernetesNamespaces:
+        - system-upgrade
+        allowedRoles:
+        - os:admin
 - hostname: k8s-1
   controlPlane: true
   ipAddress: 192.168.0.22
@@ -27,11 +30,14 @@ nodes:
     customization:
       systemExtensions:
         officialExtensions:
-        - siderolabs/cloudflared
-        - siderolabs/netbird
-        - siderolabs/newt
         - siderolabs/qemu-guest-agent
         - siderolabs/intel-ucode
+      kubernetesTalosAPIAccess:
+        enabled: true
+        allowedKubernetesNamespaces:
+        - system-upgrade
+        allowedRoles:
+        - os:admin
 - hostname: k8s-2
   controlPlane: true
   ipAddress: 192.168.0.23
@@ -40,11 +46,14 @@ nodes:
     customization:
       systemExtensions:
         officialExtensions:
-        - siderolabs/cloudflared
-        - siderolabs/netbird
-        - siderolabs/newt
         - siderolabs/qemu-guest-agent
         - siderolabs/intel-ucode
+      kubernetesTalosAPIAccess:
+        enabled: true
+        allowedKubernetesNamespaces:
+        - system-upgrade
+        allowedRoles:
+        - os:admin
 - hostname: k8s-3
   controlPlane: false
   ipAddress: 192.168.0.24
@@ -53,9 +62,6 @@ nodes:
     customization:
       systemExtensions:
         officialExtensions:
-        - siderolabs/cloudflared
-        - siderolabs/netbird
-        - siderolabs/newt
         - siderolabs/qemu-guest-agent
         - siderolabs/intel-ucode
 - hostname: k8s-4
@@ -66,9 +72,6 @@ nodes:
     customization:
       systemExtensions:
         officialExtensions:
-        - siderolabs/cloudflared
-        - siderolabs/netbird
-        - siderolabs/newt
         - siderolabs/qemu-guest-agent
         - siderolabs/intel-ucode
 cniConfig:
