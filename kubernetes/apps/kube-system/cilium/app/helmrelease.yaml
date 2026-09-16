@@ -18,6 +18,11 @@ spec:
       masquerade: true
       preallocateMaps: true
     bpfClockProbe: true
+    # BGP control plane: upstream onedr0p enables it, and our bootstrap
+    # postsync hook (bootstrap/helmfile/apps.yaml) waits for the BGP CRDs,
+    # which cilium-operator only creates when this is on.
+    bgpControlPlane:
+      enabled: true
     cgroup:
       automount:
         enabled: false
@@ -35,6 +40,16 @@ spec:
     ipam:
       mode: kubernetes
     ipv4NativeRoutingCIDR: 10.244.0.0/16
+    # Pin node IPs to the flat LAN (ens18) so Cilium uses it for
+    # DSR/service LB and node-to-node pod routing. Without this, the
+    # agent auto-selects wt0 (NetBird, 100.101.x.x, MTU 1280) and
+    # cross-node pod/ClusterIP traffic breaks.
+    nodeIPs:
+      - 192.168.0.21
+      - 192.168.0.22
+      - 192.168.0.23
+      - 192.168.0.24
+      - 192.168.0.25
     k8sServiceHost: 127.0.0.1
     k8sServicePort: 7445
     kubeProxyReplacement: true
