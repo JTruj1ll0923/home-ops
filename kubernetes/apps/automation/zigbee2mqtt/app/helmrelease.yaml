@@ -9,15 +9,63 @@ spec:
     name: zigbee2mqtt
   interval: 1h
   values:
-    replicaCount: 1
-    zigbee2mqtt:
-      config:
-        storageClass: openebs-hostpath
-        size: 1Gi
+    controllers:
+      zigbee2mqtt:
+        containers:
+          app:
+            image:
+              repository: ghcr.io/z2m/zigbee2mqtt
+              tag: latest
+            env:
+              - name: TZ
+                value: America/Denver
+            ports:
+              - name: http
+                containerPort: 8080
+                protocol: TCP
+            probes:
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /api/v1/health
+                    port: 8080
+                  periodSeconds: 30
+                  failureThreshold: 5
+            securityContext:
+              privileged: true
+              runAsUser: 0
+              runAsGroup: 0
     service:
-      ports:
-        http:
-          port: 8080
-    monitoring:
-      serviceMonitor:
+      zigbee2mqtt:
+        ports:
+          http:
+            port: 8080
+            protocol: TCP
+    serviceMonitor:
+      zigbee2mqtt:
         enabled: true
+        endpoints:
+          - port: http
+            path: /api/v1/health
+        service:
+          name: zigbee2mqtt
+    persistence:
+      data:
+        size: 1Gi
+        accessMode: ReadWriteOnce
+        storageClass: openebs-hostpath
+        globalMounts:
+          - path: /app/data
+      dev:
+        type: hostPath
+        hostPath: /dev
+        hostPathType: Directory
+        globalMounts:
+          - path: /dev
+    defaultPodOptions:
+      securityContext:
+        runAsUser: 0
+        runAsGroup: 0
+        fsGroup: 0

@@ -9,20 +9,83 @@ spec:
     name: qbittorrent
   interval: 1h
   values:
-    replicaCount: 1
-    qbittorrent:
-      config:
-        storageClass: openebs-hostpath
-        size: 1Gi
-      downloads:
-        storageClass: openebs-hostpath
-        size: 10Gi
+    controllers:
+      qbittorrent:
+        containers:
+          app:
+            image:
+              repository: ghcr.io/linuxserver/qbittorrent
+              tag: latest
+            env:
+              - name: PUID
+                value: "1000"
+              - name: PGID
+                value: "1000"
+              - name: TZ
+                value: America/Denver
+            ports:
+              - name: http
+                containerPort: 8080
+                protocol: TCP
+              - name: bittorrent
+                containerPort: 6881
+                protocol: TCP
+            probes:
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /api/v2/app/version
+                    port: 8080
+                  periodSeconds: 30
+                  failureThreshold: 5
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /api/v2/app/version
+                    port: 8080
+                  periodSeconds: 10
+                  failureThreshold: 5
+            securityContext:
+              allowPrivilegeEscalation: false
     service:
-      ports:
-        http:
-          port: 8080
-        bittorrent:
-          port: 6881
-    monitoring:
-      serviceMonitor:
+      qbittorrent:
+        ports:
+          http:
+            port: 8080
+            protocol: TCP
+          bittorrent:
+            port: 6881
+            protocol: TCP
+    serviceMonitor:
+      qbittorrent:
         enabled: true
+        endpoints:
+          - port: http
+            path: /api/v2/app/version
+        service:
+          name: qbittorrent
+    persistence:
+      config:
+        size: 1Gi
+        accessMode: ReadWriteOnce
+        storageClass: openebs-hostpath
+        globalMounts:
+          - path: /config
+      downloads:
+        size: 10Gi
+        accessMode: ReadWriteOnce
+        storageClass: openebs-hostpath
+        globalMounts:
+          - path: /downloads
+    defaultPodOptions:
+      terminationGracePeriodSeconds: 300
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch

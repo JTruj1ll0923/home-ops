@@ -9,15 +9,55 @@ spec:
     name: home-assistant
   interval: 1h
   values:
-    replicaCount: 1
-    homeAssistant:
-      config:
-        storageClass: openebs-hostpath
-        size: 5Gi
+    controllers:
+      home-assistant:
+        containers:
+          app:
+            image:
+              repository: ghcr.io/home-assistant/home-assistant
+              tag: latest
+            env:
+              - name: TZ
+                value: America/Denver
+            ports:
+              - name: http
+                containerPort: 8123
+                protocol: TCP
+            probes:
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /
+                    port: 8123
+                  periodSeconds: 30
+                  failureThreshold: 10
     service:
-      ports:
-        http:
-          port: 8123
-    monitoring:
-      serviceMonitor:
+      home-assistant:
+        ports:
+          http:
+            port: 8123
+            protocol: TCP
+    serviceMonitor:
+      home-assistant:
         enabled: true
+        endpoints:
+          - port: http
+            path: /api/
+        service:
+          name: home-assistant
+    persistence:
+      config:
+        size: 5Gi
+        accessMode: ReadWriteOnce
+        storageClass: openebs-hostpath
+        globalMounts:
+          - path: /config
+    defaultPodOptions:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch

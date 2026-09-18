@@ -9,17 +9,44 @@ spec:
     name: mosquitto
   interval: 1h
   values:
-    replicaCount: 1
-    mosquitto:
-      config:
-        storageClass: openebs-hostpath
-        size: 1Gi
+    controllers:
+      mosquitto:
+        containers:
+          app:
+            image:
+              repository: eclipse-mosquitto/mosquitto
+              tag: latest
+            ports:
+              - name: mqtt
+                containerPort: 1883
+                protocol: TCP
+              - name: mqtt-tls
+                containerPort: 8883
+                protocol: TCP
     service:
-      ports:
-        mqtt:
-          port: 1883
-        tls:
-          port: 8883
-    monitoring:
-      serviceMonitor:
-        enabled: true
+      mosquitto:
+        ports:
+          mqtt:
+            port: 1883
+            protocol: TCP
+          mqtt-tls:
+            port: 8883
+            protocol: TCP
+    persistence:
+      config:
+        size: 1Gi
+        accessMode: ReadWriteOnce
+        storageClass: openebs-hostpath
+        globalMounts:
+          - path: /mosquitto/config
+      data:
+        size: 1Gi
+        accessMode: ReadWriteOnce
+        storageClass: openebs-hostpath
+        globalMounts:
+          - path: /mosquitto/data
+    defaultPodOptions:
+      securityContext:
+        runAsUser: 0
+        runAsGroup: 0
+        fsGroup: 0

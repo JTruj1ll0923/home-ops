@@ -9,20 +9,67 @@ spec:
     name: jellyfin
   interval: 1h
   values:
-    replicaCount: 1
-    jellyfin:
-      config:
-        storageClass: local-path
-        size: 10Gi
-      persistence:
-        config:
-          enabled: true
-        cache:
-          enabled: true
+    controllers:
+      jellyfin:
+        containers:
+          app:
+            image:
+              repository: ghcr.io/jellyfin/jellyfin
+              tag: latest
+            env:
+              - name: PUID
+                value: "1000"
+              - name: PGID
+                value: "1000"
+              - name: TZ
+                value: America/Denver
+            ports:
+              - name: http
+                containerPort: 8096
+                protocol: TCP
+            probes:
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /health
+                    port: 8096
+                  periodSeconds: 10
+                  failureThreshold: 5
+            securityContext:
+              allowPrivilegeEscalation: false
     service:
-      ports:
-        http:
-          port: 8096
-    monitoring:
-      serviceMonitor:
+      jellyfin:
+        ports:
+          http:
+            port: 8096
+            protocol: TCP
+    serviceMonitor:
+      jellyfin:
         enabled: true
+        endpoints:
+          - port: http
+            path: /health
+        service:
+          name: jellyfin
+    persistence:
+      config:
+        size: 10Gi
+        accessMode: ReadWriteOnce
+        storageClass: openebs-hostpath
+        globalMounts:
+          - path: /config
+      cache:
+        size: 5Gi
+        accessMode: ReadWriteOnce
+        storageClass: openebs-hostpath
+        globalMounts:
+          - path: /cache
+    defaultPodOptions:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch

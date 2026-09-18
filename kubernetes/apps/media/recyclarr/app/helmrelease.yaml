@@ -9,15 +9,44 @@ spec:
     name: recyclarr
   interval: 1h
   values:
-    replicaCount: 1
-    recyclarr:
-      config:
-        storageClass: openebs-hostpath
-        size: 1Gi
+    controllers:
+      recyclarr:
+        containers:
+          app:
+            image:
+              repository: ghcr.io/recyclarr/recyclarr
+              tag: "8.7.2"
+            env:
+              - name: TZ
+                value: America/Denver
+            ports:
+              - name: http
+                containerPort: 8080
+                protocol: TCP
     service:
-      ports:
-        http:
-          port: 6123
-    monitoring:
-      serviceMonitor:
+      recyclarr:
+        ports:
+          http:
+            port: 8080
+            protocol: TCP
+    serviceMonitor:
+      recyclarr:
         enabled: true
+        endpoints:
+          - port: http
+        service:
+          name: recyclarr
+    persistence:
+      config:
+        size: 1Gi
+        accessMode: ReadWriteOnce
+        storageClass: openebs-hostpath
+        globalMounts:
+          - path: /config
+    defaultPodOptions:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch

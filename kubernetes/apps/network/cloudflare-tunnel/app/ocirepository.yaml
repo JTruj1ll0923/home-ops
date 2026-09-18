@@ -4,10 +4,10 @@ kind: OCIRepository
 metadata:
   name: cloudflare-tunnel
 spec:
-  interval: 15m
+  interval: 30m
   layerSelector:
     mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
     operation: copy
   ref:
-    tag: 1.0.328
-  url: oci://ghcr.io/Home Operations/charts/cloudflare-tunnel
+    tag: "5.2.1"
+  url: oci://ghcr.io/bjw-s-labs/helm/app-template

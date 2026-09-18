@@ -9,12 +9,77 @@ spec:
     name: cloudflare-tunnel
   interval: 1h
   values:
-    replicaCount: 2
-    cloudflare:
-      tunnel:
-        path: /etc/cloudflare-tunnel/creds.json
-        credentials:
-          secretName: cloudflare-tunnel-credentials
-          secretKey: creds.json
+    controllers:
+      cloudflare-tunnel:
+        replicas: 2
+        containers:
+          app:
+            image:
+              repository: cloudflare/cloudflared
+              tag: latest
+            args:
+              - tunnel
+              - run
+            env:
+              - name: TUNNEL_TOKEN
+                valueFrom:
+                  secretKeyRef:
+                    name: cloudflare-tunnel
+                    key: TUNNEL_TOKEN
+              - name: NO_AUTOUPDATE
+                value: "true"
+              - name: TUNNEL_METRICS
+                value: 0.0.0.0:8080
+            ports:
+              - name: http
+                containerPort: 8080
+                protocol: TCP
+            probes:
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /ready
+                    port: 8080
+                  periodSeconds: 10
+                  failureThreshold: 5
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /ready
+                    port: 8080
+                  periodSeconds: 10
+                  failureThreshold: 5
+            resources:
+              requests:
+                cpu: 10m
+              limits:
+                memory: 256Mi
+            securityContext:
+              allowPrivilegeEscalation: false
+    secrets:
+      cloudflare-tunnel:
+        stringData:
+          TUNNEL_TOKEN: eyJhIjoiOTI2NjI2NjNhYjkxMzQ0ZWE4YWY1Yzg4YzQ0YzdjNzQiLCJ0IjoiOWJlOTYyYzUtMzhhZi00ODRiLWJkN2QtNDYzOWNlOGVjNTRlIiwicyI6Ik1UazBNVFUzT0RRdFpXUTNPUzAwWldFMExXRmpNalF0TURjNU5qWXdZV1JsWmpReiJ9
+    service:
+      cloudflare-tunnel:
+        ports:
+          http:
+            port: 8080
+            protocol: TCP
     serviceMonitor:
-      enabled: true
+      cloudflare-tunnel:
+        enabled: true
+        endpoints:
+          - port: http
+            path: /metrics
+        service:
+          name: cloudflare-tunnel
+    defaultPodOptions:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000

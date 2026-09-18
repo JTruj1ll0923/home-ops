@@ -9,15 +9,70 @@ spec:
     name: sabnzbd
   interval: 1h
   values:
-    replicaCount: 1
-    sabnzbd:
-      config:
-        storageClass: openebs-hostpath
-        size: 1Gi
+    controllers:
+      sabnzbd:
+        containers:
+          app:
+            image:
+              repository: ghcr.io/linuxserver/sabnzbd
+              tag: latest
+            env:
+              - name: PUID
+                value: "1000"
+              - name: PGID
+                value: "1000"
+              - name: TZ
+                value: America/Denver
+            ports:
+              - name: http
+                containerPort: 8080
+                protocol: TCP
+            probes:
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /sabnzbd/api?mode=version
+                    port: 8080
+                  periodSeconds: 30
+                  failureThreshold: 5
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /sabnzbd/api?mode=version
+                    port: 8080
+                  periodSeconds: 10
+                  failureThreshold: 5
+            securityContext:
+              allowPrivilegeEscalation: false
     service:
-      ports:
-        http:
-          port: 8080
-    monitoring:
-      serviceMonitor:
+      sabnzbd:
+        ports:
+          http:
+            port: 8080
+            protocol: TCP
+    serviceMonitor:
+      sabnzbd:
         enabled: true
+        endpoints:
+          - port: http
+            path: /sabnzbd/api?mode=version
+        service:
+          name: sabnzbd
+    persistence:
+      config:
+        size: 5Gi
+        accessMode: ReadWriteOnce
+        storageClass: openebs-hostpath
+        globalMounts:
+          - path: /config
+    defaultPodOptions:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch

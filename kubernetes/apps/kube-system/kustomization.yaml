@@ -11,4 +11,3 @@ resources:
   - ./reloader/ks.yaml
   - ./snapshot-controller/ks.yaml
   - ./multus/ks.yaml
-  - ./netbird/ks.yaml

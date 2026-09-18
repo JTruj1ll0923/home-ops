@@ -9,15 +9,52 @@ spec:
     name: go2rtc
   interval: 1h
   values:
-    replicaCount: 1
-    go2rtc:
-      config:
-        storageClass: openebs-hostpath
-        size: 1Gi
+    controllers:
+      go2rtc:
+        containers:
+          app:
+            image:
+              repository: ghcr.io/go2rtc/go2rtc
+              tag: latest
+            ports:
+              - name: http
+                containerPort: 1984
+                protocol: TCP
+            probes:
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /api/healthz
+                    port: 1984
+                  periodSeconds: 30
+                  failureThreshold: 5
     service:
-      ports:
-        http:
-          port: 8080
-    monitoring:
-      serviceMonitor:
+      go2rtc:
+        ports:
+          http:
+            port: 1984
+            protocol: TCP
+    serviceMonitor:
+      go2rtc:
         enabled: true
+        endpoints:
+          - port: http
+            path: /api/healthz
+        service:
+          name: go2rtc
+    persistence:
+      config:
+        size: 1Gi
+        accessMode: ReadWriteOnce
+        storageClass: openebs-hostpath
+        globalMounts:
+          - path: /config
+    defaultPodOptions:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch

@@ -9,15 +9,70 @@ spec:
     name: bazarr
   interval: 1h
   values:
-    replicaCount: 1
-    bazarr:
-      config:
-        storageClass: openebs-hostpath
-        size: 1Gi
+    controllers:
+      bazarr:
+        containers:
+          app:
+            image:
+              repository: ghcr.io/linuxserver/bazarr
+              tag: latest
+            env:
+              - name: PUID
+                value: "1000"
+              - name: PGID
+                value: "1000"
+              - name: TZ
+                value: America/Denver
+            ports:
+              - name: http
+                containerPort: 6767
+                protocol: TCP
+            probes:
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /ping
+                    port: 6767
+                  periodSeconds: 30
+                  failureThreshold: 5
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /ping
+                    port: 6767
+                  periodSeconds: 10
+                  failureThreshold: 5
+            securityContext:
+              allowPrivilegeEscalation: false
     service:
-      ports:
-        http:
-          port: 6767
-    monitoring:
-      serviceMonitor:
+      bazarr:
+        ports:
+          http:
+            port: 6767
+            protocol: TCP
+    serviceMonitor:
+      bazarr:
         enabled: true
+        endpoints:
+          - port: http
+            path: /ping
+        service:
+          name: bazarr
+    persistence:
+      config:
+        size: 5Gi
+        accessMode: ReadWriteOnce
+        storageClass: openebs-hostpath
+        globalMounts:
+          - path: /config
+    defaultPodOptions:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch

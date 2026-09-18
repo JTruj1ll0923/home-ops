@@ -9,15 +9,63 @@ spec:
     name: zwave-js-server
   interval: 1h
   values:
-    replicaCount: 1
-    zwaveJsServer:
-      config:
-        storageClass: openebs-hostpath
-        size: 1Gi
+    controllers:
+      zwave-js-server:
+        containers:
+          app:
+            image:
+              repository: ghcr.io/zwave-js/zwave-js-ui
+              tag: "11.24.1"
+            env:
+              - name: TZ
+                value: America/Denver
+            ports:
+              - name: http
+                containerPort: 8091
+                protocol: TCP
+            probes:
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /health
+                    port: 8091
+                  periodSeconds: 30
+                  failureThreshold: 5
+            securityContext:
+              privileged: true
+              runAsUser: 0
+              runAsGroup: 0
     service:
-      ports:
-        http:
-          port: 8080
-    monitoring:
-      serviceMonitor:
+      zwave-js-server:
+        ports:
+          http:
+            port: 8091
+            protocol: TCP
+    serviceMonitor:
+      zwave-js-server:
         enabled: true
+        endpoints:
+          - port: http
+            path: /health
+        service:
+          name: zwave-js-server
+    persistence:
+      config:
+        size: 1Gi
+        accessMode: ReadWriteOnce
+        storageClass: openebs-hostpath
+        globalMounts:
+          - path: /usr/src/app/config
+      dev:
+        type: hostPath
+        hostPath: /dev
+        hostPathType: Directory
+        globalMounts:
+          - path: /dev
+    defaultPodOptions:
+      securityContext:
+        runAsUser: 0
+        runAsGroup: 0
+        fsGroup: 0

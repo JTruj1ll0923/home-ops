@@ -9,15 +9,55 @@ spec:
     name: seerr
   interval: 1h
   values:
-    replicaCount: 1
-    seerr:
-      config:
-        storageClass: openebs-hostpath
-        size: 1Gi
+    controllers:
+      seerr:
+        containers:
+          app:
+            image:
+              repository: ghcr.io/seerr-team/seerr
+              tag: latest
+            env:
+              - name: TZ
+                value: America/Denver
+            ports:
+              - name: http
+                containerPort: 80
+                protocol: TCP
+            probes:
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /health
+                    port: 80
+                  periodSeconds: 10
+                  failureThreshold: 5
     service:
-      ports:
-        http:
-          port: 80
-    monitoring:
-      serviceMonitor:
+      seerr:
+        ports:
+          http:
+            port: 80
+            protocol: TCP
+    serviceMonitor:
+      seerr:
         enabled: true
+        endpoints:
+          - port: http
+            path: /health
+        service:
+          name: seerr
+    persistence:
+      config:
+        size: 1Gi
+        accessMode: ReadWriteOnce
+        storageClass: openebs-hostpath
+        globalMounts:
+          - path: /config
+    defaultPodOptions:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch

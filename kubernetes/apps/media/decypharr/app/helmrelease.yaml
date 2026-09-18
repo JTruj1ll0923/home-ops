@@ -9,15 +9,43 @@ spec:
     name: decypharr
   interval: 1h
   values:
-    replicaCount: 1
-    decypharr:
-      config:
-        storageClass: openebs-hostpath
-        size: 1Gi
+    controllers:
+      decypharr:
+        containers:
+          app:
+            image:
+              repository: ghcr.io/sirrobot01/blackhole
+              tag: latest
+            ports:
+              - name: http
+                containerPort: 8181
+                protocol: TCP
+            securityContext:
+              privileged: true
+              runAsUser: 0
+              runAsGroup: 0
     service:
-      ports:
-        http:
-          port: 5697
-    monitoring:
-      serviceMonitor:
+      decypharr:
+        ports:
+          http:
+            port: 8181
+            protocol: TCP
+    serviceMonitor:
+      decypharr:
         enabled: true
+        endpoints:
+          - port: http
+        service:
+          name: decypharr
+    persistence:
+      config:
+        size: 1Gi
+        accessMode: ReadWriteOnce
+        storageClass: openebs-hostpath
+        globalMounts:
+          - path: /config
+    defaultPodOptions:
+      securityContext:
+        runAsUser: 0
+        runAsGroup: 0
+        fsGroup: 1000
