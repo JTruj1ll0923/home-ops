@@ -48,6 +48,10 @@ spec:
                   failureThreshold: 5
             securityContext:
               allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop:
+                  - ALL
     service:
       bazarr:
         ports:
@@ -69,6 +73,8 @@ spec:
         storageClass: openebs-hostpath
         globalMounts:
           - path: /config
+      tmp:
+        type: emptyDir
     defaultPodOptions:
       securityContext:
         runAsNonRoot: true

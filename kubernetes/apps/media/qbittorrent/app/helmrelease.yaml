@@ -51,6 +51,10 @@ spec:
                   failureThreshold: 5
             securityContext:
               allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop:
+                  - ALL
     service:
       qbittorrent:
         ports:
@@ -81,6 +85,8 @@ spec:
         storageClass: openebs-hostpath
         globalMounts:
           - path: /downloads
+      tmp:
+        type: emptyDir
     defaultPodOptions:
       terminationGracePeriodSeconds: 300
       securityContext:
