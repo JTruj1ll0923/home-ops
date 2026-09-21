@@ -55,6 +55,10 @@ spec:
               capabilities:
                 drop:
                   - ALL
+                add:
+                  - CHOWN
+                  - SETGID
+                  - SETUID
     service:
       qbittorrent:
         ports:
@@ -85,13 +89,15 @@ spec:
         storageClass: openebs-hostpath
         globalMounts:
           - path: /downloads
+      run:
+        type: emptyDir
       tmp:
         type: emptyDir
     defaultPodOptions:
       terminationGracePeriodSeconds: 300
       securityContext:
-        runAsNonRoot: true
-        runAsUser: 1000
-        runAsGroup: 1000
+        runAsNonRoot: false
+        runAsUser: 0
+        runAsGroup: 0
         fsGroup: 1000
         fsGroupChangePolicy: OnRootMismatch
