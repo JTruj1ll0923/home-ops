@@ -1,4 +1,3 @@
----
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
@@ -17,45 +16,54 @@ spec:
               repository: ghcr.io/linuxserver/sabnzbd
               tag: latest
             env:
-              - name: PUID
-                value: "1000"
-              - name: PGID
-                value: "1000"
-              - name: TZ
-                value: America/Denver
+            - name: PUID
+              value: '1000'
+            - name: PGID
+              value: '1000'
+            - name: TZ
+              value: America/Denver
             ports:
-              - name: http
-                containerPort: 8080
-                protocol: TCP
+            - name: http
+              containerPort: 8080
+              protocol: TCP
             probes:
               liveness:
                 enabled: true
                 custom: true
                 spec:
-                  httpGet:
-                    path: /sabnzbd/api?mode=version
+                  tcpSocket:
                     port: 8080
-                  periodSeconds: 30
+                  periodSeconds: 10
+                  timeoutSeconds: 5
                   failureThreshold: 5
               readiness:
                 enabled: true
                 custom: true
                 spec:
-                  httpGet:
-                    path: /sabnzbd/api?mode=version
+                  tcpSocket:
                     port: 8080
                   periodSeconds: 10
+                  timeoutSeconds: 5
                   failureThreshold: 5
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  tcpSocket:
+                    port: 8080
+                  periodSeconds: 10
+                  timeoutSeconds: 5
+                  failureThreshold: 30
             securityContext:
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: true
               capabilities:
                 drop:
-                  - ALL
+                - ALL
                 add:
-                  - CHOWN
-                  - SETGID
-                  - SETUID
+                - CHOWN
+                - SETGID
+                - SETUID
     service:
       sabnzbd:
         ports:
@@ -66,8 +74,8 @@ spec:
       sabnzbd:
         enabled: true
         endpoints:
-          - port: http
-            path: /sabnzbd/api?mode=version
+        - port: http
+          path: /sabnzbd/api?mode=version
         service:
           name: sabnzbd
     persistence:
@@ -76,7 +84,7 @@ spec:
         accessMode: ReadWriteOnce
         storageClass: openebs-hostpath
         globalMounts:
-          - path: /config
+        - path: /config
       run:
         type: emptyDir
       tmp:
