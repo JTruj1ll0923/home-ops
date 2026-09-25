@@ -32,7 +32,7 @@ spec:
                 custom: true
                 spec:
                   tcpSocket:
-                    port: 8080
+                    port: 6767
                   periodSeconds: 10
                   timeoutSeconds: 5
                   failureThreshold: 5
@@ -41,7 +41,7 @@ spec:
                 custom: true
                 spec:
                   tcpSocket:
-                    port: 8080
+                    port: 6767
                   periodSeconds: 10
                   timeoutSeconds: 5
                   failureThreshold: 5
@@ -50,7 +50,7 @@ spec:
                 custom: true
                 spec:
                   tcpSocket:
-                    port: 8080
+                    port: 6767
                   periodSeconds: 10
                   timeoutSeconds: 5
                   failureThreshold: 30
