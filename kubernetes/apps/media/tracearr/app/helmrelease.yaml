@@ -16,7 +16,14 @@ spec:
             image:
               repository: ghcr.io/connorgallopo/tracearr
               tag: supervised
-            # ponytail: entrypoint.sh does `set -e` + `ln /etc/localtime` when TZ is set; as uid 1000 that's EACCES -> exit 1 before supervisord (1196 restarts). No TZ env = entrypoint skips the tz block.
+            # ponytail: no USER -> runs root (entrypoint does root-only ops: ln /etc/localtime, write .jwt_secret); no TZ env (entrypoint ln /etc/localtime EACCES as uid 1000)
+            resources:
+              limits:
+                # ponytail: image auto-tunes postgres to the cgroup mem limit; k8s-3 has only 3.4Gi -> cap at 2Gi so timescaledb-tune sizes buffers to fit (no host-RAM blowup -> kernel OOM exit 137 loop). request==limit so it's Guaranteed (not reclaimed under node pressure).
+                memory: 2Gi
+              requests:
+                memory: 2Gi
+                cpu: 250m
             ports:
               - name: http
                 containerPort: 3000
