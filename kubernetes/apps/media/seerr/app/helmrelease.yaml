@@ -25,12 +25,28 @@ spec:
                 containerPort: 5055
                 protocol: TCP
             probes:
+              # ponytail: seerr needs 200-300s to boot (no startup probe = liveness kills it mid-boot); port 5055, tcpSocket
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  tcpSocket:
+                    port: 5055
+                  failureThreshold: 30
+                  periodSeconds: 10
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  tcpSocket:
+                    port: 5055
+                  failureThreshold: 5
+                  periodSeconds: 10
               readiness:
                 enabled: true
                 custom: true
                 spec:
-                  httpGet:
-                    path: /health
+                  tcpSocket:
                     port: 5055
                   periodSeconds: 10
                   failureThreshold: 5
