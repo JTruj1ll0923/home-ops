@@ -33,19 +33,7 @@ spec:
           mqtt-tls:
             port: 8883
             protocol: TCP
-    persistence:
-      config:
-        size: 1Gi
-        accessMode: ReadWriteOnce
-        storageClass: openebs-hostpath
-        globalMounts:
-          - path: /mosquitto/config
-      data:
-        size: 1Gi
-        accessMode: ReadWriteOnce
-        storageClass: openebs-hostpath
-        globalMounts:
-          - path: /mosquitto/data
+    # ponytail: bundled /mosquitto/config/mosquitto.conf is stateless (no persistence directive); an empty openebs PV at /mosquitto/config shadows it -> "unable to open config". No persistence mounts needed.
     defaultPodOptions:
       securityContext:
         runAsUser: 0
