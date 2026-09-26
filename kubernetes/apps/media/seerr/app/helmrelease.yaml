@@ -19,9 +19,10 @@ spec:
             env:
               - name: TZ
                 value: America/Denver
+            # ponytail: seerr listens on 5055 (not 80); old port-80 probes refused the connection and liveness killed it (263 restarts)
             ports:
               - name: http
-                containerPort: 80
+                containerPort: 5055
                 protocol: TCP
             probes:
               readiness:
@@ -30,14 +31,14 @@ spec:
                 spec:
                   httpGet:
                     path: /health
-                    port: 80
+                    port: 5055
                   periodSeconds: 10
                   failureThreshold: 5
     service:
       seerr:
         ports:
           http:
-            port: 80
+            port: 5055
             protocol: TCP
     serviceMonitor:
       seerr:

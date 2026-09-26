@@ -16,9 +16,7 @@ spec:
             image:
               repository: ghcr.io/connorgallopo/tracearr
               tag: supervised
-            env:
-              - name: TZ
-                value: America/Denver
+            # ponytail: entrypoint.sh does `set -e` + `ln /etc/localtime` when TZ is set; as uid 1000 that's EACCES -> exit 1 before supervisord (1196 restarts). No TZ env = entrypoint skips the tz block.
             ports:
               - name: http
                 containerPort: 3000
