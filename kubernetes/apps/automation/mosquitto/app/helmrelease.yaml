@@ -14,7 +14,8 @@ spec:
         containers:
           app:
             image:
-              repository: eclipse-mosquitto/mosquitto
+              # ponytail: official image is "eclipse-mosquitto:latest" (alpine); the "eclipse-mosquitto/mosquitto" repo doesn't exist on Docker Hub (401)
+              repository: eclipse-mosquitto
               tag: latest
             ports:
               - name: mqtt

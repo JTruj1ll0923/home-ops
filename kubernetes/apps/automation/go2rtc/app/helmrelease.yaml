@@ -14,7 +14,7 @@ spec:
         containers:
           app:
             image:
-              repository: ghcr.io/go2rtc/go2rtc
+              repository: ghcr.io/alexxit/go2rtc
               tag: latest
             ports:
               - name: http

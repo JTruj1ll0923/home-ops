@@ -14,7 +14,8 @@ spec:
         containers:
           app:
             image:
-              repository: ghcr.io/sirrobot01/blackhole
+              # ponytail: ghcr "sirrobot01/blackhole" doesn't exist (403); the image is "sirrobot01/decypharr" (25 tags, has latest)
+              repository: ghcr.io/sirrobot01/decypharr
               tag: latest
             ports:
               - name: http

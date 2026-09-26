@@ -14,7 +14,8 @@ spec:
         containers:
           app:
             image:
-              repository: ghcr.io/z2m/zigbee2mqtt
+              # ponytail: ghcr "z2m/zigbee2mqtt" doesn't exist (403); the image is on Docker Hub as "zigbee2mqtt/zigbee2mqtt"
+              repository: zigbee2mqtt/zigbee2mqtt
               tag: latest
             env:
               - name: TZ
