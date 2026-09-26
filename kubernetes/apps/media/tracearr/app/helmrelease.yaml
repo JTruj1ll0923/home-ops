@@ -29,12 +29,13 @@ spec:
                 containerPort: 3000
                 protocol: TCP
             probes:
+              # ponytail: /api/health is 404; the app's real health route is /health (returns 200)
               readiness:
                 enabled: true
                 custom: true
                 spec:
                   httpGet:
-                    path: /api/health
+                    path: /health
                     port: 3000
                   periodSeconds: 10
                   failureThreshold: 5
@@ -49,7 +50,7 @@ spec:
         enabled: true
         endpoints:
           - port: http
-            path: /api/health
+            path: /health
         service:
           name: tracearr
     persistence:
