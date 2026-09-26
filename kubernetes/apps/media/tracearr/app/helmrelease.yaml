@@ -19,10 +19,10 @@ spec:
             # ponytail: no USER -> runs root (entrypoint does root-only ops: ln /etc/localtime, write .jwt_secret); no TZ env (entrypoint ln /etc/localtime EACCES as uid 1000)
             resources:
               limits:
-                # ponytail: k8s-3/k8s-4 are the only untainted (app) nodes with just 1.3/1.7Gi free; 1500Mi fits k8s-4. Image's timescaledb-tune sizes postgres to this cgroup limit (no limit -> tunes to host RAM -> kernel OOM exit 137). If you untaint the CP nodes or add Proxmox RAM, bump this.
-                memory: 1500Mi
+                # ponytail: k8s-3/k8s-4 are the only untainted (app) nodes with just 1.3/1.7Gi free; 1Gi fits the PVC-pinned node k8s-3 (1.3Gi free). Image's timescaledb-tune sizes postgres to this cgroup limit (no limit -> tunes to host RAM -> kernel OOM exit 137). If you untaint the CP nodes or add Proxmox RAM, bump this.
+                memory: 1Gi
               requests:
-                memory: 1500Mi
+                memory: 1Gi
                 cpu: 250m
             ports:
               - name: http
