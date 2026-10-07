@@ -11,6 +11,8 @@ spec:
   values:
     controllers:
       zigbee2mqtt:
+        # ponytail: scaled to 0 — not ready for it yet (onboarding + Z2M pairing); delete this line to scale back up
+        replicas: 0
         containers:
           app:
             image:
@@ -30,7 +32,8 @@ spec:
                 custom: true
                 spec:
                   httpGet:
-                    path: /api/v1/health
+                    # ponytail: /api/v1/health 404s until onboarding completes; / is 200 in all states
+                    path: /
                     port: 8080
                   periodSeconds: 30
                   failureThreshold: 5
@@ -49,7 +52,7 @@ spec:
         enabled: true
         endpoints:
           - port: http
-            path: /api/v1/health
+            path: /
         service:
           name: zigbee2mqtt
     persistence:
