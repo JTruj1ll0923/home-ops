@@ -53,7 +53,8 @@ spec:
           requests:
             cpu: 100m
           limits:
-            memory: 1000Mi
+            # ponytail: 1Gi OOM-killed on WAL load (2689 segments); 2Gi until VPA gives a real number
+            memory: 2Gi
         storageSpec:
           # Operator hardcodes subPath "prometheus-db"; on OpenEBS hostpath the
           # RO staged bind makes the subPath mkdir fail with EROFS. Disable it so
