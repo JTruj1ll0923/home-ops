@@ -11,6 +11,8 @@ spec:
   values:
     controllers:
       go2rtc:
+        # ponytail: scaled to 0 — not needed until cameras are wired up; delete this line to scale back up
+        replicas: 0
         containers:
           app:
             image:
