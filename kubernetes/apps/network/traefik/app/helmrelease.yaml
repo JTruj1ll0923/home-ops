@@ -13,7 +13,8 @@ spec:
         kind: HelmRepository
         name: traefik
   values:
-    replicaCount: 1
+    deployment:
+      replicas: 1
     # CF tunnel is the edge and terminates TLS; traefik serves plain HTTP in-cluster.
     service:
       type: ClusterIP
