@@ -6,3 +6,4 @@ resources:
   - ./namespace.yaml
   - ./cloudflare-tunnel/ks.yaml
   - ./echo/ks.yaml
+  - ./traefik/ks.yaml
