@@ -17,10 +17,8 @@ spec:
       replicas: 1
     # CF tunnel is the edge and terminates TLS; traefik serves plain HTTP in-cluster.
     service:
-      type: ClusterIP
-      ports:
-        web: 80
-        websecure: 443
+      spec:
+        type: ClusterIP
     providers:
       kubernetesIngress:
         enabled: true
