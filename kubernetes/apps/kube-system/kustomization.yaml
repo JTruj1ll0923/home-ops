@@ -12,3 +12,4 @@ resources:
   - ./snapshot-controller/ks.yaml
   - ./multus/ks.yaml
   - ./vpa/ks.yaml
+  - ./radar/ks.yaml
