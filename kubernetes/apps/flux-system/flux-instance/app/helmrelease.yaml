@@ -118,6 +118,24 @@ spec:
               - op: add
                 path: /spec/template/spec/containers/0/args/-
                 value: --feature-gates=CancelHealthCheckOnNewRevision=true
+              - op: add
+                path: /spec/template/spec/containers/0/args/-
+                value: --sops-age-key-file=/tmp/sops/age/key.txt
+              - op: add
+                path: /spec/template/spec/containers/0/volumeMounts/-
+                value:
+                  name: sops-age-key
+                  mountPath: /tmp/sops/age
+                  readOnly: true
+              - op: add
+                path: /spec/template/spec/volumes/-
+                value:
+                  name: sops-age-key
+                  secret:
+                    secretName: sops-age-key
+                    items:
+                      - key: age/key.txt
+                        path: key.txt
             target:
               kind: Deployment
               name: kustomize-controller
