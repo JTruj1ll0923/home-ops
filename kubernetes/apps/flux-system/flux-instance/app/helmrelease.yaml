@@ -114,28 +114,13 @@ spec:
             target:
               kind: Deployment
               name: (helm-controller|kustomize-controller)
-          - patch: |-
+          - patch: |
               - op: add
                 path: /spec/template/spec/containers/0/args/-
                 value: --feature-gates=CancelHealthCheckOnNewRevision=true
               - op: add
                 path: /spec/template/spec/containers/0/args/-
-                value: --sops-age-key-file=/tmp/sops/age/key.txt
-              - op: add
-                path: /spec/template/spec/containers/0/volumeMounts/-
-                value:
-                  name: sops-age-key
-                  mountPath: /tmp/sops/age
-                  readOnly: true
-              - op: add
-                path: /spec/template/spec/volumes/-
-                value:
-                  name: sops-age-key
-                  secret:
-                    secretName: sops-age-key
-                    items:
-                      - key: key.txt
-                        path: key.txt
+                value: --sops-age-secret=sops-age-key
             target:
               kind: Deployment
               name: kustomize-controller
