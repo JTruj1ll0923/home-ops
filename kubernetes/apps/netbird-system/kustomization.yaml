@@ -5,3 +5,4 @@ namespace: netbird-system
 resources:
   - ./namespace.yaml
   - ./netbird/ks.yaml
+  - ./netbird-mgmt/ks.yaml
