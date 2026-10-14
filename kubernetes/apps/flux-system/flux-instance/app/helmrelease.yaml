@@ -134,7 +134,7 @@ spec:
                   secret:
                     secretName: sops-age-key
                     items:
-                      - key: age/key.txt
+                      - key: key.txt
                         path: key.txt
             target:
               kind: Deployment
