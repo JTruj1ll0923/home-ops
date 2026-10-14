@@ -4,5 +4,5 @@ metadata:
   name: sops-age-key
   namespace: flux-system
 stringData:
-  key.txt: |
+  sops-age-key: |
     AGE-SECRET-KEY-19VF84FX9FTCY3364E422DMNWSSLAAG88ECXKJ5XE70VLZLMCHSMQWEY403
