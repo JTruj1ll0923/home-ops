@@ -4,5 +4,6 @@ kind: Kustomization
 resources:
   - ./clusterissuer.yaml
   - ./ocirepository.yaml
+  - ./secret.yaml
   - ./helmrelease.yaml
   - ./certificate.yaml
