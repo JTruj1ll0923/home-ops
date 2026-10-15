@@ -58,4 +58,4 @@ spec:
   valuesFrom:
     - kind: Secret
       name: netbird-auth
-      key: values.yaml
+      valuesKey: values.yaml
