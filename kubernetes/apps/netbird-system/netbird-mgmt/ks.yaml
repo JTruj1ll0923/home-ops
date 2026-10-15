@@ -16,3 +16,5 @@ spec:
   wait: false
   decryption:
     provider: sops
+    secretRef:
+      name: sops-age-key
