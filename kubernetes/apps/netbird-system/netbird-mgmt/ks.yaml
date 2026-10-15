@@ -14,3 +14,5 @@ spec:
     namespace: flux-system
   targetNamespace: netbird-system
   wait: false
+  decryption:
+    provider: sops
