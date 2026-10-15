@@ -10,13 +10,18 @@ set shell := ['bash', '-euo', 'pipefail', '-c']
 # ---------------------------------------------------------------------------
 # Apply seed secrets before Flux starts
 [group: "Bootstrap"]
+# (build with kustomize first: kubectl apply -f <dir> would try to apply the
+# Flux Kustomization resources before their CRDs exist)
 seed:
-	@kubectl apply --server-side --force-conflicts --filename bootstrap/kustomize/apps
+	@kustomize build bootstrap/kustomize/apps | kubectl apply --server-side --force-conflicts -f -
 
 # Bootstrap CRDs first, then core apps via Helmfile
+# (helmfile v1.7.x: no --include-crds/--include-failed-hook/--suppress-diff-log;
+# CRDs are installed by default unless --skip-crds; use --no-hooks for the
+# CRDs-only phase and --suppress-diff to quiet helm-diff on installs)
 bootstrap:
-	@helmfile --file bootstrap/helmfile/crds.yaml apply --suppress-secrets --include-failed-hook --suppress-diff-log
-	@helmfile --file bootstrap/helmfile/apps.yaml apply --suppress-secrets --include-failed-hook --suppress-diff-log
+	@helmfile --file bootstrap/helmfile/crds.yaml apply --no-hooks --suppress-secrets --skip-diff-on-install
+	@helmfile --file bootstrap/helmfile/apps.yaml apply --suppress-secrets --suppress-diff
 
 # ---------------------------------------------------------------------------
 # Kube Recipes

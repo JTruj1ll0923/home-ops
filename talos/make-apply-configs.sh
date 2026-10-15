@@ -41,17 +41,13 @@ with open(p, "w") as f:
 PY
 done
 
-# 3) Append the extension service configs (single source: talos/*-extension.yaml)
-EXTS=(talos/netbird-extension.yaml talos/newt-extension.yaml talos/cloudflared-extension.yaml)
+# 3) (removed 2026-09-14) The ExtensionServiceConfig docs (netbird/newt/
+#    cloudflared) are no longer appended: those extensions were dropped from
+#    the schematic. The generated talos-cluster-k8s-N.yaml files are already
+#    apply-ready.
 for gen in "$OUT"/talos-cluster-k8s-*.yaml; do
     name=$(basename "$gen" .yaml | sed 's/talos-cluster-//')
-    out="$OUT/apply-$name.yaml"
-    cat "$gen" > "$out"
-    for e in "${EXTS[@]}"; do
-        cat "$e" >> "$out"
-    done
-    echo "wrote $out"
+    echo "ready: $gen (apply-$name)"
 done
 echo "Done."
-echo "  extensions:  grep -c TUNNEL_TOKEN $OUT/apply-*.yaml  (must be 1 each)"
-echo "  etcd pin:    grep -l 192.168.0.0/22 $OUT/apply-k8s-[012].yaml  (must list all 3 CPs)"
+echo "  (extensions are no longer appended; check 'install.image' for the new schematic)"

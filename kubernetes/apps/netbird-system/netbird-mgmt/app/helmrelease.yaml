@@ -46,6 +46,7 @@ spec:
           paths:
             - path: /
               pathType: Prefix
+              service: server
       tls:
         - secretName: netbird-hereti-tls
           hosts:

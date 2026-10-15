@@ -191,42 +191,30 @@ name: eth0
 routes:
   - network: default
 ---
-apiVersion: v1alpha1
-kind: DeviceConfig
-name: eth1
-selector:
-  match: link.driver == "virtio" && link.index == 1
----
-apiVersion: v1alpha1
-kind: StaticNetworkDeviceConfig
-name: eth1
-addresses:
-  - subnet: 100.101.0.0/16
-device: eth1
+# eth1 (second virtio NIC, static 100.101.0.0/16) was for the NetBird era.
+# These VMs have one NIC (net0/virtio index 0 only); with the NetBird
+# extension gone, wt0 no longer exists, so node IP selection falls to the
+# LAN (192.168.0.0/22) automatically. Removed 2026-09-14.
+#---
+#apiVersion: v1alpha1
+#kind: DeviceConfig
+#name: eth1
+#selector:
+#  match: link.driver == "virtio" && link.index == 1
+#---
+#apiVersion: v1alpha1
+#kind: StaticNetworkDeviceConfig
+#name: eth1
+#addresses:
+#  - subnet: 100.101.0.0/16
+#device: eth1
 ---
 apiVersion: v1alpha1
 kind: WatchdogTimerConfig
 device: /dev/watchdog0
 timeout: 5m
 ---
-apiVersion: v1alpha1
-kind: ExtensionServiceConfig
-name: netbird
-environment:
-  - NB_SETUP_KEY=C93C2DEF-1E72-4518-840E-80F50FC040A7
-  - NB_MANAGEMENT_URL=https://netbird.hereti.cc
-  - NB_ADMIN_URL=https://netbird.hereti.cc
----
-apiVersion: v1alpha1
-kind: ExtensionServiceConfig
-name: newt
-environment:
-  - PANGOLIN_ENDPOINT=https://pangolin.hereti.cc
-  - NEWT_ID=hjiuhlj49ypfxc6
-  - NEWT_SECRET=q05jlqdbgmkof66k48vt3t1jrznoi1peutxtzoj4ujh29tg2
----
-apiVersion: v1alpha1
-kind: ExtensionServiceConfig
-name: cloudflared
-environment:
-  - TUNNEL_TOKEN=eyJhIj...eiJ9
+# ExtensionServiceConfig docs for netbird/newt/cloudflared removed 2026-09-14
+# (extensions dropped from the schematic; only qemu-guest-agent + intel-ucode
+# remain, and neither needs env config). The standalone talos/*-extension.yaml
+# files are kept for future re-add; make-apply-configs.sh no longer appends them.
