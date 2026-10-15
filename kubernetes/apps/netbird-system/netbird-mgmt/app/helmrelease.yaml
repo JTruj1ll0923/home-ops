@@ -31,9 +31,11 @@ spec:
         persistence:
           enabled: true
           size: 8Gi
+          storageClass: openebs-hostpath
     persistence:
       enabled: true
       size: 10Gi
+      storageClass: openebs-hostpath
       accessModes:
         - ReadWriteOnce
     ingress:
