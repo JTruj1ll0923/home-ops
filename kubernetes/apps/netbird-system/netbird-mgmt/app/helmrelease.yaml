@@ -11,12 +11,18 @@ spec:
   # ponytail: single-NetBird-server on 2×3.5GiB workers — keep memory tight
   values:
     server:
-      publicUrl: https://netbird.hereti.cc
+      # ponytail: NodePort ingress for LAN access until netbird.hereti.cc LE cert is ready
+      publicUrl: http://192.168.0.21:32120
       disableAnonymousMetrics: true
       disableGeoliteUpdate: true
-      # ponytail: startup probe disabled — first boot initializes geolocation + migration, >300s
       probes:
         enabled: false
+      auth:
+        issuer: http://192.168.0.21:32120/oauth2
+        owner:
+          email: justin.trujillo
+          # ponytail: local auth bootstrap, prefer externalSecrets in production
+          password: "ChangeMe123!"
     dashboard:
       enabled: true
     database:
