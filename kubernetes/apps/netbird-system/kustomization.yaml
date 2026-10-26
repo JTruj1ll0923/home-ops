@@ -4,5 +4,6 @@ kind: Kustomization
 namespace: netbird-system
 resources:
   - ./namespace.yaml
+  - ./sops-age-key.yaml
   - ./netbird/ks.yaml
   - ./netbird-mgmt/ks.yaml
