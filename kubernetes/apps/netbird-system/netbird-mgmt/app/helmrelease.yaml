@@ -11,14 +11,14 @@ spec:
   # ponytail: single-NetBird-server on 2×3.5GiB workers — keep memory tight
   values:
     server:
-      # ponytail: NodePort ingress for LAN access until netbird.hereti.cc LE cert is ready
-      publicUrl: http://192.168.0.21:32120
+      # drives dashboard env + oauth issuer; CF edge cert serves nb.hereti.cc
+      publicUrl: https://nb.hereti.cc
       disableAnonymousMetrics: true
       disableGeoliteUpdate: true
       probes:
         enabled: false
       auth:
-        issuer: http://192.168.0.21:32120/oauth2
+        issuer: https://nb.hereti.cc/oauth2
         owner:
           email: justin.trujillo
           # password lives in the netbird-auth sops Secret (valuesFrom below)
