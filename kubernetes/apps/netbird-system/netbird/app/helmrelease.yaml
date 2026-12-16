@@ -19,13 +19,7 @@ spec:
               tag: latest
             envFrom:
               - secretRef:
-                  name: netbird
-    secrets:
-      netbird:
-        stringData:
-          NB_MANAGEMENT_URL: https://netbird.hereti.cc
-          NB_ADMIN_URL: https://netbird.hereti.cc
-          NB_SETUP_KEY: C93C2DEF-1E72-4518-840E-80F50FC040A7
+                  name: netbird-client
     defaultPodOptions:
       hostNetwork: true
       dnsPolicy: ClusterFirstWithHostNet

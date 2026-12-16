@@ -21,8 +21,7 @@ spec:
         issuer: http://192.168.0.21:32120/oauth2
         owner:
           email: justin.trujillo
-          # ponytail: local auth bootstrap, prefer externalSecrets in production
-          password: "ChangeMe123!"
+          # password lives in the netbird-auth sops Secret (valuesFrom below)
     dashboard:
       enabled: true
     database:
