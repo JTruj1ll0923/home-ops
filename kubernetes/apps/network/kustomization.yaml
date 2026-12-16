@@ -4,6 +4,7 @@ kind: Kustomization
 namespace: network
 resources:
   - ./namespace.yaml
+  - ./sops-age-key.yaml
   - ./cloudflare-tunnel/ks.yaml
   - ./echo/ks.yaml
   - ./traefik/ks.yaml
