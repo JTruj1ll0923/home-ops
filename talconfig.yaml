@@ -3,7 +3,7 @@ talosVersion: v1.13.7
 kubernetesVersion: v1.36.2
 endpoint: https://192.168.0.21:6443
 templatePath: talos/machineconfig.yaml.j2
-secretPath: secrets.yaml
+secretPath: secrets.sops.yaml
 customMachinePatchPath: /home/justin/home-ops/talos-cluster/talos/custom-machine-patch.json
 nodes:
 - hostname: k8s-0

@@ -93,10 +93,3 @@ variable "netbird_management_url" {
   type        = string
   default     = "https://netbird.hereti.cc"
 }
-
-variable "netbird_setup_key" {
-  description = "NetBird setup key for joining new nodes"
-  type        = string
-  sensitive   = true
-  default     = "C93C2DEF-1E72-4518-840E-80F50FC040A7"
-}

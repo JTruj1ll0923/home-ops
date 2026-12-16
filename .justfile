@@ -8,11 +8,12 @@ set shell := ['bash', '-euo', 'pipefail', '-c']
 # ---------------------------------------------------------------------------
 # Bootstrap Recipes
 # ---------------------------------------------------------------------------
-# Apply seed secrets before Flux starts
+# Apply seed secrets before Flux starts. Build with kustomize first:
+# kubectl apply -f <dir> would try to apply the Flux Kustomization
+# resources before their CRDs exist.
 [group: "Bootstrap"]
-# (build with kustomize first: kubectl apply -f <dir> would try to apply the
-# Flux Kustomization resources before their CRDs exist)
 seed:
+	@SOPS_AGE_KEY_FILE="$HOME/.config/sops/age/keys.txt" sops -d bootstrap/kustomize/apps/flux-system/secret.sops.yaml | kubectl apply --server-side --force-conflicts -f -
 	@kustomize build bootstrap/kustomize/apps | kubectl apply --server-side --force-conflicts -f -
 
 # Bootstrap CRDs first, then core apps via Helmfile
@@ -53,6 +54,18 @@ apply:
 	@echo "Applying to worker nodes..."
 	@talosctl apply-config --talosconfig generated/talosconfig --file generated/worker.yaml --nodes talos-wrk-01 --timeout 120s
 	@talosctl apply-config --talosconfig generated/talosconfig --file generated/worker.yaml --nodes talos-wrk-02 --timeout 120s
+
+# ---------------------------------------------------------------------------
+# Secrets Recipes
+# ---------------------------------------------------------------------------
+# Decrypt-check every tracked *.sops.yaml (fails if any recipient/key is wrong)
+[group: "Secrets"]
+sops-check:
+	@{ git ls-files | grep '\.sops\.yaml$' | grep -vx '.sops.yaml' || true; } | SOPS_AGE_KEY_FILE="$HOME/.config/sops/age/keys.txt" xargs -r -n1 sh -c 'sops -d "$0" >/dev/null'
+
+# Edit a sops file in place (decrypts, edits, re-encrypts)
+sops-edit file:
+	@SOPS_AGE_KEY_FILE="$HOME/.config/sops/age/keys.txt" sops "{{ file }}"
 
 # ---------------------------------------------------------------------------
 # OpenTofu Recipes
