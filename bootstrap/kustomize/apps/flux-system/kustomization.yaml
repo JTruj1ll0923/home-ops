@@ -4,5 +4,3 @@ kind: Kustomization
 namespace: flux-system
 components:
   - ../../components/namespace
-resources:
-  - ./secret.yaml

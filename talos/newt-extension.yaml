@@ -1,8 +1,0 @@
----
-apiVersion: v1alpha1
-kind: ExtensionServiceConfig
-name: newt
-environment:
-  - PANGOLIN_ENDPOINT=https://pangolin.hereti.cc
-  - NEWT_ID=hjiuhlj49ypfxc6
-  - NEWT_SECRET=q05jlqdbgmkof66k48vt3t1jrznoi1peutxtzoj4ujh29tg2

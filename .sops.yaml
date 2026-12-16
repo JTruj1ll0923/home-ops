@@ -1,0 +1,7 @@
+# SOPS config for home-ops. Recipients are age keys only (no PGP, no cloud).
+# The age PRIVATE key lives in ~/.config/sops/age/keys.txt (gitignored).
+# sops 3.13 matches creation rules against the *output* filename, so the
+# `*.sops.yaml` pattern + `--filename-override X.sops.yaml X.yaml` works.
+creation_rules:
+  - path_regex: \.sops\.ya?ml$
+    age: 'age19h2n2vnad8xf9zm5re5n9zz8nud746zj4zz2cq0yw8k35jy0mgqq28kyh0'

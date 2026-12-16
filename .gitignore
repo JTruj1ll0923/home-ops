@@ -55,3 +55,15 @@ err.txt
 helm-values/cloudflare-tunnel-values.yaml
 helm-values/technitium-dnsserver.yaml
 helm-values/traefik-values.yaml
+
+# sops: plaintext twins of encrypted extension configs
+talos/cloudflared-extension.yaml
+talos/netbird-extension.yaml
+# generated artifacts (client certs / rendered manifests)
+generated/kubeconfig
+generated/netbird-daemonset.yaml
+generated/live/
+generated/gke_gcloud_auth_plugin_cache
+# local cruft
+.kube/
+dokbak/
