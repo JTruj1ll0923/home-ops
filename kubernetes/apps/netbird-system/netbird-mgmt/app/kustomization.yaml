@@ -6,4 +6,5 @@ resources:
   - ./ocirepository.yaml
   - ./secret.sops.yaml
   - ./helmrelease.yaml
+  - ./ingress-nb.yaml
   - ./certificate.yaml

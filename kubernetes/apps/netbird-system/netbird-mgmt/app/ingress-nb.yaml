@@ -1,0 +1,72 @@
+# NetBird single-host routing — docs: selfhosted/external-reverse-proxy routing table.
+# Traefik longest-prefix-wins: server paths (REST, oauth2, WS, gRPC) first;
+# dashboard is the catch-all. CF tunnel routes nb.hereti.cc -> network/traefik (web:80).
+# h2c appProtocol on the server svc is deferred — browser grpc-web is HTTP/1.1-safe;
+# add kubernetes.io/h2c when the client daemonset migrates off OCI.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: netbird-nb
+  namespace: netbird-system
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: nb.hereti.cc
+      http:
+        paths:
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: netbird-mgmt-server
+                port:
+                  number: 80
+          - path: /oauth2
+            pathType: Prefix
+            backend:
+              service:
+                name: netbird-mgmt-server
+                port:
+                  number: 80
+          - path: /ws-proxy
+            pathType: Prefix
+            backend:
+              service:
+                name: netbird-mgmt-server
+                port:
+                  number: 80
+          - path: /relay
+            pathType: Prefix
+            backend:
+              service:
+                name: netbird-mgmt-server
+                port:
+                  number: 80
+          - path: /signalexchange.SignalExchange
+            pathType: Prefix
+            backend:
+              service:
+                name: netbird-mgmt-server
+                port:
+                  number: 80
+          - path: /management.ManagementService
+            pathType: Prefix
+            backend:
+              service:
+                name: netbird-mgmt-server
+                port:
+                  number: 80
+          - path: /management.ProxyService
+            pathType: Prefix
+            backend:
+              service:
+                name: netbird-mgmt-server
+                port:
+                  number: 80
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: netbird-mgmt-dashboard
+                port:
+                  number: 80
