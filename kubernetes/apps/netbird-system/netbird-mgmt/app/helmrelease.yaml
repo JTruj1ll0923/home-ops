@@ -19,9 +19,9 @@ spec:
         enabled: false
       auth:
         issuer: https://nb.hereti.cc/oauth2
-        owner:
-          email: justin.trujillo
-          # password lives in the netbird-auth sops Secret (valuesFrom below)
+        # owner block dropped: first-run wizard in the dashboard seeds the admin
+        # account instead of config seeding (owner email/password rendered as
+        # broken bcrypt when flux reverted the secret shape)
     dashboard:
       enabled: true
     database:
