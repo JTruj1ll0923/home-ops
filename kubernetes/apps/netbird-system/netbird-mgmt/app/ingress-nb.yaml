@@ -1,8 +1,9 @@
 # NetBird single-host routing — docs: selfhosted/external-reverse-proxy routing table.
 # Traefik longest-prefix-wins: server paths (REST, oauth2, WS, gRPC) first;
 # dashboard is the catch-all. CF tunnel routes nb.hereti.cc -> network/traefik (web:80).
-# h2c appProtocol on the server svc is deferred — browser grpc-web is HTTP/1.1-safe;
-# add kubernetes.io/h2c when the client daemonset migrates off OCI.
+# h2c backend scheme for gRPC: service annotation in helmrelease.yaml
+# (traefik's ingress provider ignores ServicePort appProtocol — traefik#11089);
+# browser grpc-web stays HTTP/1.1-safe.
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:

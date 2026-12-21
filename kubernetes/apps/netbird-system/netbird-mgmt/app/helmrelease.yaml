@@ -8,27 +8,15 @@ spec:
     kind: OCIRepository
     name: netbird-mgmt
   interval: 1h
-  # server 0.85 dispatches gRPC only when ProtoMajor==2 (handlerFunc switch in
-  # management/internals/server/server.go); traefik->backend must speak h2c or
-  # /management.* falls through to the REST mux -> 404 -> client login retries
-  # forever. Chart hardcodes service ports without appProtocol, no values knob.
-  patches:
-    - patch: |-
-        apiVersion: v1
-        kind: Service
-        metadata:
-          name: netbird-mgmt-server
-        spec:
-          ports:
-            - name: http
-              port: 80
-              appProtocol: kubernetes.io/h2c
-      target:
-        kind: Service
-        name: netbird-mgmt-server
   # ponytail: single-NetBird-server on 2×3.5GiB workers — keep memory tight
   values:
     server:
+      # server 0.85 dispatches gRPC only for ProtoMajor==2 requests; traefik's
+      # ingress provider ignores ServicePort appProtocol (traefik#11089), so
+      # force the h2c backend scheme via annotation instead.
+      service:
+        annotations:
+          traefik.ingress.kubernetes.io/service.serversscheme: h2c
       # drives dashboard env + oauth issuer; CF edge cert serves nb.hereti.cc
       publicUrl: https://nb.hereti.cc
       image:
