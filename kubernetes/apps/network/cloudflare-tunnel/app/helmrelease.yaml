@@ -23,7 +23,6 @@ spec:
             args:
               - tunnel
               - run
-              - --debug
             env:
               - name: TUNNEL_TOKEN
                 valueFrom:
@@ -32,6 +31,10 @@ spec:
                     key: TUNNEL_TOKEN
               - name: NO_AUTOUPDATE
                 value: "true"
+              # debug logs every request/response header — needed to trace the
+              # signal stream registration header through the tunnel
+              - name: TUNNEL_LOGLEVEL
+                value: debug
               # QUIC transport drops grpc trailers -> "server closed the stream
               # without sending trailers"; http2 keeps them. h2mux is gone from
               # recent cloudflared (silently falls back to http2).
