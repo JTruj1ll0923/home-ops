@@ -40,10 +40,10 @@ spec:
         extraYaml: |
           signal:
             proto: https
-            uri: nb.hereti.cc
+            uri: nb.hereti.cc:443
           relay:
             addresses:
-              - nb.hereti.cc
+              - nb.hereti.cc:443
     dashboard:
       enabled: true
     # sqlite store like the old nixos server — move store.db/idp.db over and
