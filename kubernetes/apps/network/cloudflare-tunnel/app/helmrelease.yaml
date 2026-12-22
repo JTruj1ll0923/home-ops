@@ -16,7 +16,10 @@ spec:
           app:
             image:
               repository: cloudflare/cloudflared
-              tag: latest
+              # pinned: :latest resolved to different digests per node (node
+              # image cache) -> tunnel replicas ran 2026.10.7/2026.12.0 side
+              # by side; the newer one carries the streaming-response fix.
+              tag: "2026.12.0"
             args:
               - tunnel
               - run
@@ -29,12 +32,10 @@ spec:
               - name: NO_AUTOUPDATE
                 value: "true"
               # QUIC transport drops grpc trailers -> "server closed the stream
-              # without sending trailers". http2 keeps them but holds the grpc
-              # streaming response header on open streams (signal registration
-              # header never reaches the client); h2mux is h2-based too (trailers
-              # survive) and streams them.
+              # without sending trailers"; http2 keeps them. h2mux is gone from
+              # recent cloudflared (silently falls back to http2).
               - name: TUNNEL_TRANSPORT_PROTOCOL
-                value: h2mux
+                value: http2
               - name: TUNNEL_METRICS
                 value: 0.0.0.0:8080
             ports:
