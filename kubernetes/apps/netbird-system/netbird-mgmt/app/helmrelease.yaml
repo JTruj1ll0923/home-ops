@@ -20,8 +20,9 @@ spec:
       # drives dashboard env + oauth issuer; CF edge cert serves nb.hereti.cc
       publicUrl: https://nb.hereti.cc
       image:
-        # client 0.85 calls management.ManagementService/GetPublicKey; 0.77.1 lacks it -> 404/Unimplemented
-        tag: "0.85.0"
+        # match the nixos server exactly (0.85.2) so its sqlite dbs need no
+        # schema migration on takeover
+        tag: "0.85.2"
       disableAnonymousMetrics: true
       disableGeoliteUpdate: true
       probes:
@@ -33,19 +34,12 @@ spec:
         # broken bcrypt when flux reverted the secret shape)
     dashboard:
       enabled: true
+    # sqlite store like the old nixos server — move store.db/idp.db over and
+    # drop the postgres pod (memory headroom on the 2x3.5GiB workers)
     database:
-      mode: postgresql
+      mode: sqlite
     postgresql:
-      enabled: true
-      architecture: standalone
-      auth:
-        database: netbird
-        username: netbird
-      standalone:
-        persistence:
-          enabled: true
-          size: 8Gi
-          storageClass: openebs-hostpath
+      enabled: false
     persistence:
       enabled: true
       size: 10Gi
