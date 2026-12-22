@@ -29,9 +29,12 @@ spec:
               - name: NO_AUTOUPDATE
                 value: "true"
               # QUIC transport drops grpc trailers -> "server closed the stream
-              # without sending trailers"; http2 keeps them (netbird login needs it)
+              # without sending trailers". http2 keeps them but holds the grpc
+              # streaming response header on open streams (signal registration
+              # header never reaches the client); h2mux is h2-based too (trailers
+              # survive) and streams them.
               - name: TUNNEL_TRANSPORT_PROTOCOL
-                value: http2
+                value: h2mux
               - name: TUNNEL_METRICS
                 value: 0.0.0.0:8080
             ports:
