@@ -17,8 +17,11 @@ spec:
       service:
         annotations:
           traefik.ingress.kubernetes.io/service.serversscheme: h2c
-      # drives dashboard env + oauth issuer; CF edge cert serves nb.hereti.cc
-      publicUrl: https://nb.hereti.cc
+      # drives dashboard env + oauth issuer; CF edge cert serves nb.hereti.cc.
+      # :443 is explicit because the combined server derives the client-facing
+      # signal/relay URIs from it (strip protocol -> bare "nb.hereti.cc"), and
+      # the client dials that uri raw: no port = "missing port in address".
+      publicUrl: https://nb.hereti.cc:443
       image:
         # match the nixos server exactly (0.85.2) so its sqlite dbs need no
         # schema migration on takeover
@@ -32,18 +35,6 @@ spec:
         # owner block dropped: first-run wizard in the dashboard seeds the admin
         # account instead of config seeding (owner email/password rendered as
         # broken bcrypt when flux reverted the secret shape)
-      # signal/relay advertise: unset, the server derives an http signal uri and
-      # the client dials plaintext :80, which the CF edge 301-redirects (grpc
-      # won't follow) -> "dial context deadline exceeded" on every login.
-      # https makes the client dial :443 like the management rpc already does.
-      config:
-        extraYaml: |
-          signal:
-            proto: https
-            uri: nb.hereti.cc:443
-          relay:
-            addresses:
-              - nb.hereti.cc:443
     dashboard:
       enabled: true
     # sqlite store like the old nixos server — move store.db/idp.db over and
