@@ -35,9 +35,6 @@ spec:
         # owner block dropped: first-run wizard in the dashboard seeds the admin
         # account instead of config seeding (owner email/password rendered as
         # broken bcrypt when flux reverted the secret shape)
-      config:
-        extraYaml: |
-          logLevel: debug
     dashboard:
       enabled: true
     # sqlite store like the old nixos server — move store.db/idp.db over and
