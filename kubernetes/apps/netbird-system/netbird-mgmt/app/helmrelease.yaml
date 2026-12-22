@@ -32,6 +32,18 @@ spec:
         # owner block dropped: first-run wizard in the dashboard seeds the admin
         # account instead of config seeding (owner email/password rendered as
         # broken bcrypt when flux reverted the secret shape)
+      # signal/relay advertise: unset, the server derives an http signal uri and
+      # the client dials plaintext :80, which the CF edge 301-redirects (grpc
+      # won't follow) -> "dial context deadline exceeded" on every login.
+      # https makes the client dial :443 like the management rpc already does.
+      config:
+        extraYaml: |
+          signal:
+            proto: https
+            uri: nb.hereti.cc
+          relay:
+            addresses:
+              - nb.hereti.cc
     dashboard:
       enabled: true
     # sqlite store like the old nixos server — move store.db/idp.db over and
