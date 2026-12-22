@@ -71,3 +71,11 @@ spec:
                 name: netbird-mgmt-dashboard
                 port:
                   number: 80
+  # traefik websecure (:443) TLS router — the cloudflared origin switches to
+  # https://traefik:443 + http2Origin so grpc streams negotiate h2 end-to-end
+  # (traefik's h1 frontend holds the response until the request ends, and the
+  # netbird signal stream never ends -> registration header never arrives).
+  tls:
+    - hosts:
+        - nb.hereti.cc
+      secretName: netbird-hereti-tls

@@ -6,7 +6,7 @@ metadata:
   namespace: netbird-system
 spec:
   dnsNames:
-    - netbird.hereti.cc
+    - nb.hereti.cc
   issuerRef:
     kind: ClusterIssuer
     name: letsencrypt-staging
