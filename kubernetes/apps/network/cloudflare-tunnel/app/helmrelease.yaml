@@ -28,6 +28,10 @@ spec:
                     key: TUNNEL_TOKEN
               - name: NO_AUTOUPDATE
                 value: "true"
+              # QUIC transport drops grpc trailers -> "server closed the stream
+              # without sending trailers"; http2 keeps them (netbird login needs it)
+              - name: TUNNEL_TRANSPORT_PROTOCOL
+                value: http2
               - name: TUNNEL_METRICS
                 value: 0.0.0.0:8080
             ports:
