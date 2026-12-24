@@ -22,6 +22,11 @@ spec:
       # signal/relay URIs from it (strip protocol -> bare "nb.hereti.cc"), and
       # the client dials that uri raw: no port = "missing port in address".
       publicUrl: https://nb.hereti.cc:443
+      # full config via existing secret: the chart derives dashboardRedirectURIs
+      # from publicUrl, but the browser OIDC flow omits the default :443 port ->
+      # "Unregistered redirect_uri". netbird-config registers both variants.
+      config:
+        existingSecret: netbird-config
       image:
         # match the nixos server exactly (0.85.2) so its sqlite dbs need no
         # schema migration on takeover

@@ -5,6 +5,7 @@ resources:
   - ./clusterissuer.yaml
   - ./ocirepository.yaml
   - ./secret.sops.yaml
+  - ./config.sops.yaml
   - ./helmrelease.yaml
   - ./ingress-nb.yaml
   - ./certificate.yaml
