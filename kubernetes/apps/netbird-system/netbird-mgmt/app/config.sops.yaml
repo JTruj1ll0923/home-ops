@@ -1,30 +1,30 @@
-#ENC[AES256_GCM,data:LBUhAem0scfuATQyIzKWfFiCNxtJtQVEt8xzW/vop8Bk+ea2wS6XHeAeppTs2WOmPfXglnkrDvuySxlxm0ZllPJjzh4WbOoREf8=,iv:8mdd41GJMrnVGw/fOnNalbYTWOMhcxt6flhUPdu7vWI=,tag:8X2B886yK83PwsrJ1Moedg==,type:comment]
-#ENC[AES256_GCM,data:J8ZNrTAviP/yQr2xOhoKlF35TGWuOBb9dQGLfuF7TjyNPY60jNvJoUaE1W4w3ohMrRNSbhiHkgvr/8khGg==,iv:BRrN9TPJNkWa+loviEaojgh/vmla6Nkspitf7Kygf6c=,tag:NvOWmJBF4mS+twga40+nKg==,type:comment]
-#ENC[AES256_GCM,data:LywhkPvXDfK/DcWdZU45yULqCEUZDPNmgeSOdOxXYqrUIGnUtDcypW588ZvhKSfki0FMOFLt1tV38+p/HCqYS6JFefQ9tDhmLsxH/DU=,iv:831E4jbII+4qgbcNYJa/NGBOjUzNHfcX8vfw5KxXESQ=,tag:5MoDnznbORnePMAg79ewOw==,type:comment]
-#ENC[AES256_GCM,data:R9H5cWAVVwpX9Kl6+tL6+XWW9kgxDHVR51vRcRmKKumeI3sOiensxQ1gYQgcV2ijHZe3Pr4i7W8oQyGNvBCEUEy+7sUc3JyhLQ==,iv:UWH3rLjJ+Zyk6ETWTQgbgWGIoovoqURqTxhV7/6bXdE=,tag:O4y3TG6g3BH94MlCJmyl9Q==,type:comment]
-#ENC[AES256_GCM,data:ET+XzaJECgzlZmOh60leGeceNoOGz6kb1PpJLA1azTseIyMBfIJoiy6/6uZMGTIfVOIjAyPXidVU3WIHZeyITg==,iv:QLQi3zZYFahFB5DngRvYgN9AIQJ0BGcbTICCOcgugCk=,tag:4keXpLvbd0uemuZf9VW2UA==,type:comment]
-#ENC[AES256_GCM,data:yO7tjfXdYNg5fCP5cfxhB5X/P10rsHQ3T5lEF14esCPjNxfwZxsNDHK7BsLuKnhzPJao3xmDfJ5bCrfGcuwhwd4=,iv:20MAWkjdK7+Q2O9M9IUGSks0sh4UeXGrcHvPWRr5lkQ=,tag:sKwpbebc4k7m9TkQxxG3VQ==,type:comment]
-#ENC[AES256_GCM,data:/X3jUWeE8fJ91OpIqXfxhwrNhlZx7CSk8bWyrREQyYdM/igdbvYz2bsProuLO0gIwIphhEWf,iv:CN9SRDAes16nKSs2T5nQlvImyAg07esMj5NO90d+2ec=,tag:GulPFgsb0p8PHz0LPJzBeA==,type:comment]
-apiVersion: ENC[AES256_GCM,data:IPo=,iv:Do6O2Psjxb4LP9DCMEgb/hketUYjoxzfFRhQVydDAkY=,tag:+v3Gvi3sDWseVO4jVO6WxA==,type:str]
-kind: ENC[AES256_GCM,data:W9gF5EQB,iv:3F6RsMfU1m6PpUlTxMuHEgMI6mBlt6MR6Wh33r3tRho=,tag:VOMqkiLEp5LZSUT6rxChLw==,type:str]
+# Full server config via server.config.existingSecret so the chart does not
+# derive dashboardRedirectURIs from publicUrl. publicUrl stays
+# https://nb.hereti.cc:443 (signal/relay client dial needs the explicit port),
+# but the browser OIDC flow sends redirect_uri without the default port ->
+# "Unregistered redirect_uri". Both variants are registered here.
+# Rendered from chart 1.0.9 templates with current HR values; only
+# dashboardRedirectURIs differs from the chart default.
+apiVersion: v1
+kind: Secret
 metadata:
-    name: ENC[AES256_GCM,data:g1bHe50jtybtQy8Gyok=,iv:vxhIyhMLkYBJTzIsaGLgHblrkNXUaQI6wHgIIemiALg=,tag:jS99rtvCk7eB/m9d1mNyrw==,type:str]
-    namespace: ENC[AES256_GCM,data:yzoOAxHvRbwalmKs41E=,iv:HIeRpd5Zz0H7BoSMWIDFMNmmsIpBEnElAzoaWzuCv08=,tag:zLIN61+cc+BB+sM3RFwZNA==,type:str]
-type: ENC[AES256_GCM,data:qIufZSFF,iv:L1aVRJ5U2Bpx+HUD7dyHlkVgExKs/iKI6S54oZWvwBQ=,tag:ws26n5T5dLZucuZzlr83xg==,type:str]
+    name: netbird-config
+    namespace: netbird-system
+type: Opaque
 stringData:
-    config.yaml: ENC[AES256_GCM,data:szRTsIurY3qkTFIA9WXdAbbsSoRdi04TWLzPD+CVy9xvdtCUMUzyNvH+OsULz3bhho4h/dHPAiZHWi8sy69aM9gh8K9YiC8olNr7lFIAkptJcMeifkdrFJ1gJPKFFRXEoGj/JzL5YS8F4wMmYwJZhHSN4miCrQuI1POLUBcvJ0BqJLDIk0QWrKe4XuwA5WcZmV5DfCDCQBvNXCJOa+sSCkmccTaWtSaMdomLdrM0KxGqzPuf9Es8J/x8tU6QwbQQbcdKwZAPMWiguUyYy3Du8vGYaRcSVSFaD9x91sXymwLnvN5SUBN7svqWMaXFqmM9g42zLQqH4w/XgO51LmelKrx/i6yujYcR9jm1jIY6LeV+2c+A0cDSziGE8bgX6vvj0qF+Vs00bKfZhfl2OZHKt7UL+wvb1Tj8rqy2vbprhJUtry3cIAKZSDcyHC43qJm09bDPRV/lKRNWs48PiajerUc48eF5im+LYTnnm2aatbrOxB0gZr8tJAEQ5Di8htAMPILqiu4qDu05fLHSLz0JDROjPrmz2HeUYtIBJUKKoo4Cu2/xU3qOaNky5bXtGYnt9iYf3LyFI8Qiq0rFMTpGsruv3t4zJKWxPNnUxhlz2h6NVJtw1xjlFCdwEVHCLMoWjIqTQtw8szGFUHvnWD5r3jOrXDamfEkU5leHjp+JZAtMsbW3YUup+FViQLphx2wrZ4NiCf086DRrCwLPUaZ6aTUI4dT38VhtsRH6nxnbvXveiZ7j+Jp/ccHPXa4ajzrXlnCrDkYtvhPXnZV/NIA7vGXJ98pbchVdn/a+8tNjKV6T2XBKrWF65nHkFDlBTAkGVWYHatmjdgFukBe03FNgH0ePVegA3rRr1ufnHAlHY3sMoqVNPeEJ4xIzWHb7lmLq5F33FFG9ENpvoZ7zj7yYZ02ub2OwMw3If2MZdgs7KmUDXdBwzcHz5os2YqL2s1o4oIcCPNdf7wvCB37MZhT7jcogy34MC+lM5gfroAyOBW+uhv1/uTySfYse+kH/D70n7UJtf9/I5U66xuVpPJOagY1lbjqKVegAoaXYtt3ixmZnfjhbqPdHzgDPBfat1mp6bKDvXr6yJ2Gt/TF2PeLuMnZc/uf8mc8oE5b6YHwC0nGx29cpbczuuYzC0BcPoJYtqnQyv9VX5/LirrQbeWkletcGxngOeS07YYQzJga+ZHpRTvhiuzk/OL7G+kfrbH6+IPBtr7/iGNH/XlcgTJWwzWees2J/cIwIE4woGvicy7ocKt2+bXAdow==,iv:lNtAazMSQu3eqgmYv7Pu6JHcRC2SYd/cqFz7zheE5lk=,tag:ms3XJtsKirscBwo8NFf6Ag==,type:str]
+    config.yaml: ENC[AES256_GCM,data:VDxr/DQiflRiOK6zVpON8rbxthFS4cqwvifuEXSj2QOj4UhDheq82gaz9CvWwrMAwRjhFW9JUwrDacrOFY7u9cV/rNGc6JrSb0/nE8D2J6c9njmbRawnNvhgl04Y1rtPQ9V0pqgmS92+RJAoqbzVNJwSA0YIpBA3J91L5wXkf/66eCoo3TwW1uXqBvEjgQGb2Kjk6BV1oGVC83uQWYikL09dXLqKTp8aNVebVfX4QMjIIqbqGEfR2ZgJkxr0xM0Ffd/HrdYGCdC+qTofVfLYXc3U42iESsHR35eNAhVy7QEmO8+44gplrKNs3Y4T7LitGouY5sWtbwqVZ0ikAUDsm+ZRHel4tm5npD5lEKK65bAVBFzk+N45m5/L2nFZ668+klpfMYRot9xnFb+fL24/5GAcMc9VfPDPc3kHcfFKRW/ckGXVAUrM+Z0sH25IuMbBjLPrdNhFD+sAsN/Paib+d1ICjBFmKVP6lED5iqLYXNNi7JlPWeGFartNMOyEo89o3DiXIaSEKsR5tl9KRN1IMUkZAD3ffYuQMQkxARXYSMbPUKogKZGywTi6QQW7uKknwBT8ec1PArNN95wg4xVJ6TAgw5qwtWoYPQRwQYB+2Rzc9TLygml+4KApISi5maQ3PvGqlZOuDBoSiJ3oB9tVznEDukJqx9tmcOX98thcZrwaVtbmTq7Jbq5nU5GeXME17AeHIliBYtir/IjxMMQJu6i3qb76r2AIPEMapDoBJqGvhkc6xBI6WZqHpyQxrbaiick3GXsIwEHUQbLnqQKp//YFz+0WW+LfpCx3TfVF99zyUyIKBzRp3czeXoeSiuTwRWNEAZ9840eKjH+7HhEMEd652rmDJNoQCCUMSvCdu9gHw4ucsk7U+goGN7i2iu8ztxdmCbYUGAvwUXwOfnQDCQHIyjw+nmDvaY4Aeu9HxRROChymb1c6lLHxqduATtr1UlYt1drbXI4oUdt+/+ICaKysmUJ9guqWATug+3bZpwvJMuJgMkJnecloqmyqS30S1zODD8OuC3tA6iBk5pJM/x9qwA6pRROuTlSzUFS4ZNh0P61VHoW2b9XmfGZyOIuJVEnsiFiUSRkg4UsU3v6nUKILO0t/HQ5fZmwC0GeHhVII1rv/3vnya7wDj4FMJfzvnXnPvh6tNuyXY0bsfAJUcc4c76lFKF4VFFZPxgJPqGKMRRvPCPA3VCAoEpIr3fIJG4NDFxVQNXKrznKKxzEEXyftNC2pk9mw/2jMG02fkxZ0Qoa+33DXAQ==,iv:AIHbCjK+ZViOSfI/+E0bb1/oYv58la7Nn/z9sPbdnp0=,tag:TtHhFonZJI60/gektIaMyg==,type:str]
 sops:
     age:
         - enc: |
             -----BEGIN AGE ENCRYPTED FILE-----
-            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSB5Wm1CVXIreW5INUxNK2Z4
-            dE4vQmxFdmRVTXBrWXNtSzlQZ1A0L1B0RUU0CjdwSENjdWxsRmJYZWw0djc0UkFQ
-            d0dPZDZoRnRLQ0ZQWWxnQ2JCV3FvSm8KLS0tIDlQcVc3QlljWkplaEVjOEswczdI
-            M0JJMWsyR2hLY0RhMHRLOGwyemdodzQKsHlr4AQmdrJqwjkxp4dkpJSPvaQ/694l
-            VRsi8jumROf8mXKlEedKSMg5UcytaOBGNLsQyggO9cZr++i9CS11tA==
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBaNDVwdDNCYnlsb2dLTWRL
+            cEJ6RkhWd3ZmUXBiT1BIK1hVYkpGb3dUaWo4CnQyTVUvS2VjVHFSckxjNWJmRk1u
+            SzVGb3hhWFdaZHY2aUpEa1RGcTEyVDAKLS0tIEV1cGxHRHRvaUF4YjQwbHJUNjla
+            akFSNlgvZWNXTlJZWHRMdHc0RmRlVzAK6cEBiidjzAVHiBB8v53R34pnf6widfKV
+            H2tDKyKNhAzbsUg/A2aTtA+Wqt0zT7ANL8gRBF2o65H9lNKBmPEHHQ==
             -----END AGE ENCRYPTED FILE-----
           recipient: age19h2n2vnad8xf9zm5re5n9zz8nud746zj4zz2cq0yw8k35jy0mgqq28kyh0
-    lastmodified: "2026-12-24T05:35:54Z"
-    mac: ENC[AES256_GCM,data:RqbbRLHBuaJwUkX2dl5rPiOHy7+asjsubonJ05uhcs+ZM9hvFhN77SlUR2ktnptDsiiTb0bockfTQGrtCd9JLkxlcbI6dsXGtXFI1LSrfKsBkTmsVWekpC4u7qNNEsyPGr/P8mLA3/AxEx87cOf8PFo++ztAWQZRQEJZiEikNdE=,iv:wAEqLF9oMdGM5/a4FnLYCfziYVFkIBr5tgr7blaleLI=,tag:6a2qWfMoh5AcoZgUJCHTwg==,type:str]
-    unencrypted_suffix: _unencrypted
+    encrypted_regex: stringData
+    lastmodified: "2026-12-24T05:42:57Z"
+    mac: ENC[AES256_GCM,data:yNAg+/Dq8KBFk/HYa2IwHbVZbiE+FYBPN9+FWHCoYgeCvWAW8V7nY5cZwAyJTyo5q5W4lmRr0vzy+A9EEZ0vxTw5dkuaVKLTkdxnL1ntcYXLwtqcvFej0FoVKGORCllA1dLcsVRdcF29LSYAyIRiwlb9h5Op+7KdEjk3TLGKCq4=,iv:4Yc6+m4nAroOmkI9OBPfG+wOcTDtlr8AAGgvPrYTF14=,tag:IVYH8onlu7Uh+F3rglrBhA==,type:str]
     version: 3.13.3
